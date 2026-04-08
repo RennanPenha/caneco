@@ -1,76 +1,38 @@
 # Minigame 02 — Find the NO (Encontre o NÃO)
 
-## Overview
+## 1. Visão Geral
+Um desafio de percepção visual onde o jogador deve encontrar a única opção "Não" em um mar de opções "Sim".
 
-The second minigame in the card sequence.  
-A visual search challenge where the recipient must find the NO option hidden among decoys.
+## 2. Propósito & Fantasia
+- **Propósito**: Reforçar que o "Sim" é a norma e o "Não" é uma anomalia difícil de encontrar.
+- **Fantasia**: "Onde está o Waldo?", mas com botões.
 
----
+## 3. Lógica de Assimetria
+- **SIM**: Botões verdes brilhantes, grandes e em grande quantidade (decoy).
+- **NÃO**: Um único botão vermelho, pequeno ou camuflado (ex: tom de cinza ou escondido atrás de um "Sim").
 
-## Core Mechanic
+## 4. Regras e Inputs
+- **Input**: Clique/Touch.
+- **Regra Principal**: O jogador deve encontrar o botão "Não" entre 20 botões "Sim" que se movem levemente ou piscam.
+- **Penalidade**: Se clicar em um "Sim", o minigame termina com vitória para o "Sim".
 
-> `pending decision`: The exact mechanic for this minigame has not been fully specified.
+## 5. Fluxo da Rodada
+1. O cartão é preenchido com uma grade ou nuvem de botões.
+2. A maioria diz "Sim". Um único diz "Não" em fonte menor ou cor menos saturada.
+3. Os botões flutuam levemente para dificultar o foco.
 
-**Assumed concept** (requires validation):
-- The screen shows multiple elements (buttons, icons, or text)
-- Most of them say SIM / YES or are decoys
-- The user must find and tap the one real NÃO to choose NO
-- Tapping SIM is easy — it's everywhere
+## 6. Condições de Vitória/Falha
+- **Vitória (Win)**: Clicar no "Não" (Leva ao próximo minigame registrando interesse no NÃO).
+- **Falha (Loss)**: Clicar em qualquer "Sim" (Encerra a rodada registrando SIM).
 
----
+## 7. Comportamentos
+- **Padrão SIM**: Botões verdes que pulsam (scale pulse).
+- **Padrão NÃO**: Botão vermelho estático e pequeno.
 
-## YES/NO Asymmetry
+## 8. Feedback & UI
+- **Visual**: Ao clicar no "Sim" errado, todos os outros botões desaparecem sobrando apenas o "Sim" clicado.
+- **UI**: Grade Responsiva (Mobile: 3x4 / Desktop: 5x4).
 
-| Path | Behavior |
-|------|----------|
-| YES (SIM) | SIM options are abundant and easy to find. Tap any one. |
-| NO (NÃO) | NÃO is hidden, small, camouflaged, or hard to locate. |
-
----
-
-## Visual Design
-
-> `pending decision`: Visual design not yet defined.
-
-Possible directions:
-- A grid of SIM buttons with one hidden NÃO
-- A "Where's Waldo"-style visual search
-- A swarm of floating SIM elements with NÃO disguised among them
-
----
-
-## Interaction Rules
-
-> `pending decision`: Full interaction rules not defined. Key questions:
-
-| Question | Status |
-|----------|--------|
-| How many decoy SIM elements? | `pending decision` |
-| Is NÃO visually different or identical? | `pending decision` |
-| Does the field change/shuffle over time? | `pending decision` |
-| Is there a time limit? | `pending decision` |
-| Is there a life/attempts system? | `pending decision` |
-| What counts as "finding" NÃO? | `pending decision` |
-
----
-
-## Win/Loss Conditions
-
-| Outcome     | Trigger                                         |
-|-------------|--------------------------------------------------|
-| YES path    | User taps any SIM element → proceeds            |
-| NO path     | User finds and taps the hidden NÃO → proceeds   |
-
-> `pending decision`: What happens if the user runs out of time (if time-limited)?
-
----
-
-## Background
-
-> `pending decision`: Dominant background color for this minigame.
-
----
-
-## Status
-
-**Not yet specified.** Core concept exists but all implementation details require product decisions.
+## 9. Edge Cases & Pendências
+- **Edge Case**: O botão "Não" ficar embaixo de um "Sim" e ser impossível de clicar. (Solução: Implementar Raycasting ou garantir Z-index/Posicionamento sem sobreposição total).
+- **Pending Decision**: O "Não" deve se mover ou ficar parado? (`Decidido: Parado para ser um desafio de busca, não de reflexo`).

@@ -1,85 +1,41 @@
 # Minigame 01 — Slippery Button (Botão Escorregadio)
 
-## Overview
+## 1. Visão Geral
+O minigame de abertura que estabelece imediatamente a regra do universo Caneco: o "Não" é difícil e o "Sim" é o caminho da menor resistência.
 
-The first minigame in the card sequence.  
-A simple, immediately understandable interaction that introduces the YES/NO asymmetry.
+## 2. Propósito & Fantasia
+- **Propósito**: Introduzir a assimetria YES/NO sem palavras, apenas através da interação.
+- **Fantasia**: A sensação de tentar pegar algo que tem vontade própria e foge, gerando uma leve frustração cômica.
 
----
+## 3. Lógica de Assimetria
+- **SIM**: Um botão estático, grande, atraente e fácil de clicar.
+- **NÃO**: Um botão que detecta a proximidade do cursor ou dedo e se desloca para uma nova posição aleatória.
 
-## Core Mechanic
+## 4. Regras e Inputs
+- **Input**: Mouse (Hover/Click) ou Touch (TouchStart/DPI proximity).
+- **Regra Principal**: O botão de "Não" deve fugir 3 vezes antes de permitir ser clicado.
+- **Dificuldade Progressiva**: A cada fuga, o botão pode se mover mais rápido ou para mais longe.
 
-- Two buttons appear: **SIM** (YES) and **NÃO** (NO)
-- The **SIM** button stays put and is easy to click
-- The **NÃO** button **escapes** the cursor/finger — it moves away when the user tries to click it
+## 5. Fluxo da Rodada
+1. O cartão carrega com o SIM e o NÃO centralizados.
+2. O jogador tenta interagir.
+3. Se hover no SIM → Botão brilha levemente.
+4. Se hover no NÃO → Botão "pula" para um canto aleatório do cartão.
+5. Após 3 pulos bem-sucedidos do botão, ele para de fugir (fica "cansado").
 
----
+## 6. Condições de Vitória/Falha
+- **Vitória (Win)**: Clicar em qualquer um dos botões. Ambos levam ao próximo minigame, mas o resultado é registrado internamente.
+- **Falha (Loss)**: Não há condição de falha técnica (impossível perder), apenas desistência do usuário.
 
-## YES/NO Asymmetry
+## 7. Comportamentos
+- **Botão SIM**: Estilo 3D Verde, centralizado à esquerda. Reação de clique física (scale down).
+- **Botão NÃO**: Estilo 3D Vermelho, inclinado 5°. Reação de fuga: animação de "slide" rápido com easing `power4.out`.
 
-| Path | Behavior |
-|------|----------|
-| YES (SIM) | Static button, easy to tap. Instant success. |
-| NO (NÃO) | Button escapes repeatedly. User must catch it. |
+## 8. Feedback & UI
+- **Visual**: Partículas leves na posição de onde o botão saiu. Bloom vermelho intenso no botão NÃO.
+- **Sonoro** (Post-MVP): Som de "woosh" na fuga e "click" seco no acerto.
+- **UI**: Labels "Sim" e "Não" em branco, fonte Nunito bold.
 
----
-
-## Visual Design
-
-| Element       | Specification                                              |
-|---------------|-----------------------------------------------------------|
-| SIM button    | 3D green pill shape, slight glow, static position         |
-| NÃO button    | 3D red pill shape, tilted ~5°, red glow/bloom effect      |
-| Button depth  | 8px solid box-shadow offset for 3D tactile feel           |
-| Press state   | Offset reduction + slight scale to simulate physical press |
-| Card context  | Both buttons inside the card central area                  |
-
----
-
-## Interaction Rules
-
-| Rule                              | Description                                    |
-|-----------------------------------|------------------------------------------------|
-| SIM is always clickable           | No evasion, no tricks                          |
-| NÃO escapes on hover/approach     | Moves to a random valid position inside card   |
-| NÃO must remain inside the card   | Cannot escape off-screen or outside card bounds |
-| NÃO is eventually catchable       | Must be possible to click after enough attempts |
-| Touch support                     | NÃO escapes on touch approach (not just hover) |
-
-> `pending decision`: How many times does NÃO escape before becoming catchable?  
-> `pending decision`: Does NÃO slow down after N escape attempts?  
-> `pending decision`: Is there a time limit for this minigame?
-
----
-
-## Win/Loss Conditions
-
-| Outcome     | Trigger                                         |
-|-------------|--------------------------------------------------|
-| YES path    | User clicks SIM → proceeds to next minigame     |
-| NO path     | User catches NÃO → proceeds to next minigame    |
-
-> `pending decision`: Does choosing NO here affect subsequent minigames?  
-> `pending decision`: Is there a "lives" system in this minigame? (Based on UI spec: **no**, hearts only appear for minigames with life systems)
-
----
-
-## Sound / Feedback
-
-> `pending decision`: Are there sound effects on button escape?  
-> `pending decision`: Is there haptic feedback on mobile?  
-> `pending decision`: Any visual feedback when NÃO escapes (trail, flash, etc.)?
-
----
-
-## Background
-
-> `pending decision`: What is the dominant background color for this minigame?  
-> Reference image suggests: vivid red/magenta radial gradient.
-
----
-
-## Status
-
-Partially implemented (visual refinement done in previous session).  
-Mechanic details require additional decisions before completion.
+## 9. Edge Cases & Pendências
+- **Edge Case**: Botão fugir para fora dos limites do cartão no mobile. (Solução: O cálculo de posição deve considerar o padding interno do container).
+- **Pending Decision**: O botão deve fugir infinitas vezes ou ter um limite (3-5 vezes) para não frustrar o usuário? (`Definido: 3 vezes para o MVP`).

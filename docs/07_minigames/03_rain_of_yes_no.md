@@ -1,77 +1,38 @@
 # Minigame 03 — Rain of YES/NO (Chuva de SIM/NÃO)
 
-## Overview
+## 1. Visão Geral
+Um minigame de reflexo e agilidade onde o jogador deve "capturar" a resposta desejada enquanto ela cai pela tela.
 
-The third minigame in the card sequence.  
-A reaction-based challenge where YES and NO elements fall from above and the user must catch or tap them.
+## 2. Propósito & Fantasia
+- **Propósito**: Testar a coordenação motora do usuário para escolher o caminho difícil.
+- **Fantasia**: Chuva de ideias/opções; o fácil cai no colo, o difícil exige esforço.
 
----
+## 3. Lógica de Assimetria
+- **SIM**: Bolhas grandes, lentas, em grande quantidade.
+- **NÃO**: Bolhas pequenas, muito rápidas e raras.
 
-## Core Mechanic
+## 4. Regras e Inputs
+- **Input**: Touch/Clique sobre os elementos em queda.
+- **Regra Principal**: O primeiro elemento capturado define o resultado da rodada.
+- **Física**: Gravidade simulada constante.
 
-> `pending decision`: The exact mechanic for this minigame has not been fully specified.
+## 5. Fluxo da Rodada
+1. Começa a "chuva" de bolhas verdes escritas "Sim".
+2. Após 2 segundos, um único "Não" vermelho passa em alta velocidade diagonal ou vertical.
+3. O jogador tem 3 chances (3 ondas de chuva) de pegar o "Não" rápido.
 
-**Assumed concept** (requires validation):
-- Elements labeled SIM and NÃO rain down from the top of the card
-- The user must interact with them (tap, catch, or dodge)
-- Choosing YES should be easy; choosing NO should require precision or persistence
+## 6. Condições de Vitória/Falha
+- **Vitória (NÃO)**: Clicar na bolha vermelha rápida.
+- **Vitória (SIM)**: Clicar em qualquer bolha verde lenta OU deixar o tempo acabar sem pegar nada.
 
----
+## 7. Comportamentos
+- **Bolhas SIM**: Movimento linear simples `top -> bottom`.
+- **Bolhas NÃO**: Movimento com `jitter` (vibração) e velocidade 3x maior.
 
-## YES/NO Asymmetry
+## 8. Feedback & UI
+- **Visual**: Efeito de "pop" (explosão de partículas) quando uma bolha é clicada.
+- **UI**: Display centralizado da pergunta para manter o contexto.
 
-| Path | Behavior |
-|------|----------|
-| YES (SIM) | SIM elements are larger, slower, more frequent, easier to catch |
-| NO (NÃO) | NÃO elements are smaller, faster, rarer, harder to catch |
-
----
-
-## Visual Design
-
-> `pending decision`: Visual design not yet defined.
-
-Possible directions:
-- Falling text bubbles
-- Falling colored orbs/pills
-- Side-scrolling elements
-
----
-
-## Interaction Rules
-
-> `pending decision`: Full interaction rules not defined. Key questions:
-
-| Question | Status |
-|----------|--------|
-| How many elements fall? | `pending decision` |
-| What is the fall speed? | `pending decision` |
-| How does the user "catch" an element? | `pending decision` |
-| Is there a quota (catch X to win)? | `pending decision` |
-| Is there a time limit? | `pending decision` |
-| Is there a life/attempts system? | `pending decision` |
-| Do missed elements count against the player? | `pending decision` |
-
----
-
-## Win/Loss Conditions
-
-| Outcome     | Trigger                                         |
-|-------------|--------------------------------------------------|
-| YES path    | User catches enough SIM elements → proceeds     |
-| NO path     | User catches enough NÃO elements → proceeds     |
-
-> `pending decision`: What counts as "enough"?  
-> `pending decision`: Is it score-based, quota-based, or time-based?
-
----
-
-## Background
-
-> `pending decision`: Dominant background color for this minigame.
-
----
-
-## Status
-
-**Not yet specified.** Core concept exists but all implementation details require product decisions.
+## 9. Edge Cases & Pendências
+- **Edge Case**: Lag no rendering dificultando a captura do "Não" rápido. (Solução: Usar Canvas API ou otimizar CSS Transitions).
+- **Pending Decision**: Deve haver um sistema de vidas aqui? (`Decidido: Não. Se perder o reflexo, o "Sim" é o resultado padrão`).
