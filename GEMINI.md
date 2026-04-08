@@ -1,0 +1,44 @@
+# GEMINI.md — Context & Token Optimization Rules
+
+## 🧠 Context Mode Usage
+> **MANDATORY**: Always use the `context-mode` MCP server for all operations to optimize token usage and maintain execution consistency.
+
+---
+
+## 🚀 Token Saving Routing
+To prevent re-reading the entire project context repeatedly, follow these routing rules:
+
+### 1. The Entry Point
+- **`docs/00_project_overview.md`**: Read this ONCE at the start of a session. It contains the core product identity.
+
+### 2. Decision Specific Routing
+| Task | Target File |
+|------|-------------|
+| Coding / Implementation | `docs/02_agent_rules.md` |
+| Visual / CSS / Design | `docs/04_art_direction.md` |
+| Navigation / User Flow | `docs/05_uiux_direction.md` |
+| Uncertainty / Gaps | `docs/03_context_query_protocol.md` |
+| MVP Scope check | `docs/06_mvp_scope.md` |
+| Minigame Logic | `docs/07_minigames/[game_name].md` |
+
+---
+
+## 📏 Operational Rules for Token Efficiency
+
+1. **Incremental Updates**: Only read files that are directly relevant to the current SUB-TASK. 
+2. **Consult Gaps First**: Check `03_context_query_protocol.md` before assuming any missing logic to avoid "hallucination tokens."
+3. **No Redundant Summaries**: Do not summarize documentation unless explicitly asked. The documentation is the source of truth; link to it instead.
+4. **Context-Mode Priority**: Call `context-mode` specific tools (if available) to manage long-term project memory rather than relying on raw history.
+5. **Asymmetry Rule**: Remember the core logic `YES = easy / NO = hard`. This logic is documented in `01_product_principles.md` and should be part of the base context for ALL minigame work.
+
+---
+
+## 🚫 Anti-Pattern Rules
+- ❌ **Don't** re-read all 12 files in every turn.
+- ❌ **Don't** guess mechanics; they are documented in `/docs/07_minigames/`.
+- ❌ **Don't** generate large chunks of boilerplate if `context-mode` can reference existing patterns.
+
+---
+
+## Status
+This file is the **Operational Meta-Instruction** for Gemini. Follow these rules to keep the conversation efficient.
