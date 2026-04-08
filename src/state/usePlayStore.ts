@@ -23,6 +23,11 @@ interface PlayState {
   setConfig: (config: CardConfig) => void;
   resolveStep: (outcome: GameOutcome) => void;
   reset: () => void;
+  
+  // QA Actions
+  nextStep: () => void;
+  prevStep: () => void;
+  setStep: (step: number) => void;
 }
 
 export const usePlayStore = create<PlayState>((set) => ({
@@ -32,7 +37,7 @@ export const usePlayStore = create<PlayState>((set) => ({
   results: {},
   status: 'loading',
 
-  setConfig: (config) => set({ config, status: 'playing' }),
+  setConfig: (config) => set({ config, status: 'playing', currentStep: 0, results: {} }),
 
   resolveStep: (outcome) => set((state) => {
     // If SIM, we end immediately
@@ -66,4 +71,14 @@ export const usePlayStore = create<PlayState>((set) => ({
     status: 'loading',
     config: null 
   }),
+
+  nextStep: () => set((state) => ({ 
+    currentStep: Math.min(state.currentStep + 1, state.totalSteps - 1) 
+  })),
+
+  prevStep: () => set((state) => ({ 
+    currentStep: Math.max(state.currentStep - 1, 0) 
+  })),
+
+  setStep: (step) => set({ currentStep: step })
 }));

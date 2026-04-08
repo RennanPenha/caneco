@@ -14,10 +14,14 @@ export const SlipperyButton: React.FC<MinigameProps> = ({ onSim, onNao }) => {
 
     if (containerRef.current) {
       const rect = containerRef.current.getBoundingClientRect();
-      const padding = 60; // Safe area
+      const padding = 80; // Larger padding to ensure button fully fits
       
-      const newX = (Math.random() - 0.5) * (rect.width - padding);
-      const newY = (Math.random() - 0.5) * (rect.height - padding);
+      // Calculate max allowed distances from center (0,0)
+      const maxX = (rect.width / 2) - padding;
+      const maxY = (rect.height / 2) - padding;
+
+      const newX = (Math.random() - 0.5) * 2 * maxX;
+      const newY = (Math.random() - 0.5) * 2 * maxY;
       
       setNoPosition({ x: newX, y: newY });
       setEscapes(prev => prev + 1);
@@ -26,6 +30,15 @@ export const SlipperyButton: React.FC<MinigameProps> = ({ onSim, onNao }) => {
 
   return (
     <div className={styles.gameArea} ref={containerRef}>
+      <div className={styles.hintContainer}>
+        {escapes < MAX_ESCAPES && (
+          <div className={styles.hint}>Tente pegar o NÃO...</div>
+        )}
+        {escapes >= MAX_ESCAPES && (
+          <div className={styles.hintSuccess}>Pegou! Agora você pode clicar.</div>
+        )}
+      </div>
+
       <div className={styles.buttonWrapper}>
         {/* SIM Button - Static */}
         <button 
@@ -48,13 +61,6 @@ export const SlipperyButton: React.FC<MinigameProps> = ({ onSim, onNao }) => {
           NÃO
         </button>
       </div>
-
-      {escapes < MAX_ESCAPES && (
-        <div className={styles.hint}>Tente pegar o NÃO...</div>
-      )}
-      {escapes >= MAX_ESCAPES && (
-        <div className={styles.hintSuccess}>Pegou! Agora você pode clicar.</div>
-      )}
     </div>
   );
 };

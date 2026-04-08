@@ -1,8 +1,43 @@
 .container {
-  width: 100vw;
+  width: 100%;
   height: 100vh;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  position: relative;
+}
+
+.qaToolbar {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.8);
+  padding: 10px;
+  border-radius: 20px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  z-index: 1000;
+}
+
+.qaToolbar button {
+  background: #444;
+  color: white;
+  border: none;
+  padding: 5px 15px;
+  border-radius: 10px;
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
+.qaToolbar button:hover {
+  background: #666;
+}
+
+.qaLabel {
+  color: #aaa;
+  font-size: 0.6rem;
+  font-family: monospace;
 }

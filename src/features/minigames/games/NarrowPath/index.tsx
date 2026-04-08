@@ -20,27 +20,38 @@ export const NarrowPath: React.FC<MinigameProps & { onLifeChange?: (lives: numbe
 
   // SVG Path Data
   const simPath = "M 30 90 L 30 10"; // Simple straight line
-  const naoPath = "M 70 90 Q 90 75 70 60 T 70 30 L 70 10"; // Sinuous curve
   
   // Track Widths
   const SIM_WIDTH = 40;
   const NAO_WIDTH = 12;
+
+  // Unified Geometry for NO track
+  const getNoTrackX = (y: number) => {
+    // 70 is base X, + sin wave
+    // We want it to be sinuous
+    return 70 + (Math.sin(y / 10) * 8);
+  };
+
+  const generateNaoPath = () => {
+    let d = "M 70 90";
+    for (let y = 89; y >= 10; y -= 2) {
+      d += ` L ${getNoTrackX(y)} ${y}`;
+    }
+    return d;
+  };
+
+  const naoPath = generateNaoPath();
 
   useEffect(() => {
     if (onLifeChange) onLifeChange(lives);
   }, [lives, onLifeChange]);
 
   const checkCollision = (point: Point, track: 'SIM' | 'NÃO') => {
-    // Simplified collision: Check x distance from the vertical spine
-    // In a real version, we'd check against the actual SVG path geometry
-    // For MVP, we use the logic: SIM is wide (30 +/- 20), NO is narrow (70 +/- 6)
     if (track === 'SIM') {
       const dist = Math.abs(point.x - 30);
       return dist > (SIM_WIDTH / 2);
     } else {
-      // Simple sinuous approximation for NO track collision
-      // 70 + 10*sin(y*...)
-      const curveX = 70 + (Math.sin(point.y / 15) * 10);
+      const curveX = getNoTrackX(point.y);
       const dist = Math.abs(point.x - curveX);
       return dist > (NAO_WIDTH / 2);
     }
@@ -66,7 +77,7 @@ export const NarrowPath: React.FC<MinigameProps & { onLifeChange?: (lives: numbe
       } else {
         setIndicatorPos(newPos);
         // Check Completion
-        if (newPos.y < 15) {
+        if (newPos.y < 12) {
           if (activeTrack === 'SIM') onSim();
           else onNao();
         }
@@ -78,7 +89,7 @@ export const NarrowPath: React.FC<MinigameProps & { onLifeChange?: (lives: numbe
     if (lives > 1) {
       setLives(prev => prev - 1);
       // Reset position to bottom of current track
-      setIndicatorPos({ x: activeTrack === 'SIM' ? 30 : 70, y: 90 });
+      setIndicatorPos({ x: activeTrack === 'SIM' ? 30 : getNoTrackX(90), y: 90 });
     } else {
       setLives(0);
       setIsGameOver(true);
@@ -121,24 +132,20 @@ export const NarrowPath: React.FC<MinigameProps & { onLifeChange?: (lives: numbe
       {isGameOver && (
         <div className={styles.popupOverlay}>
           <div className={styles.popup}>
-            <h3>Você saiu do caminho!</h3>
-            <p>Deseja continuar no caminho difícil?</p>
+            <h3>Desafio Final!</h3>
+            <p>Você perdeu as 3 vidas. Deseja aceitar o SIM ou insistir no desafio?</p>
             <div className={styles.popupButtons}>
               <button 
                 className={styles.btnSim} 
                 onClick={onSim}
               >
-                Desistir (SIM)
+                Aceitar SIM
               </button>
               <button 
                 className={styles.btnNao} 
-                onClick={() => {
-                  setLives(3);
-                  setIsGameOver(false);
-                  setIndicatorPos({ x: 70, y: 90 });
-                }}
+                onClick={onNao}
               >
-                Tentar de novo (NÃO)
+                Insistir no NÃO
               </button>
             </div>
           </div>

@@ -13,61 +13,66 @@ interface FallingItem {
 export const RainOfYesNo: React.FC<MinigameProps> = ({ onSim, onNao }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [items, setItems] = useState<FallingItem[]>([]);
-  const [catcherPos, setCatcherPos] = useState(50); // percentage 0-100
-  const [score, setScore] = useState(0); // number of NOs caught
-  const [errors, setErrors] = useState(0); // number of SIMs caught
-  const [difficulty, setDifficulty] = useState(1);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [renderTrigger, setRenderTrigger] = useState(0); // For forcing UI updates
+  
+  // Refs for stable access in requestAnimationFrame loop
+  const catcherPosRef = useRef(50);
+  const scoreRef = useRef(0);
+  const errorsRef = useRef(0);
+  const difficultyRef = useRef(1);
+  const gameStartTimeRef = useRef<number | null>(null);
+  const lastSpawnTimeRef = useRef<number>(0);
   const requestRef = useRef<number>();
-  const lastSpawnTime = useRef<number>(0);
+  const containerRef = useRef<HTMLDivElement>(null);
   
   const WIN_SCORE = 10;
   const MAX_ERRORS = 3;
 
-  const spawnItem = useCallback((time: number) => {
-    const spawnRate = Math.max(400, 1000 - (difficulty * 100)); // faster spawns over time
+  const spawnItem = useCallback((currentTime: number) => {
+    if (gameStartTimeRef.current === null) return;
+    const gameTime = currentTime - gameStartTimeRef.current;
+    const difficulty = difficultyRef.current;
+
+    const spawnRate = Math.max(400, 1000 - (difficulty * 100));
     
-    if (time - lastSpawnTime.current > spawnRate) {
-      // Logic: More SIMs over time
-      // Level 1: 80% NO, 20% SIM
-      // Level 5: 40% NO, 60% SIM
+    if (currentTime - lastSpawnTimeRef.current > spawnRate) {
       const noProbability = Math.max(0.3, 0.8 - (difficulty * 0.1));
       const type = Math.random() < noProbability ? 'NÃO' : 'SIM';
       
       const newItem: FallingItem = {
-        id: Date.now() + Math.random(),
+        id: Math.random(),
         type,
-        x: Math.random() * 90 + 5, // 5% to 95%
+        x: Math.random() * 90 + 5,
         y: -10,
-        speed: 2 + (difficulty * 0.5) // faster items over time
+        speed: 2 + (difficulty * 0.5)
       };
       
       setItems(prev => [...prev, newItem]);
-      lastSpawnTime.current = time;
+      lastSpawnTimeRef.current = currentTime;
     }
-  }, [difficulty]);
+  }, []);
 
   const updateItems = useCallback(() => {
     setItems(prev => {
       const next: FallingItem[] = [];
+      const currentCatcherPos = catcherPosRef.current;
       
       for (const item of prev) {
         const nextY = item.y + item.speed;
         
-        // Check collision (Catcher is at y ~ 90%)
         if (nextY > 85 && nextY < 95) {
-          const distance = Math.abs(item.x - catcherPos);
-          if (distance < 12) { // Hitbox width
+          const distance = Math.abs(item.x - currentCatcherPos);
+          if (distance < 12) {
             if (item.type === 'NÃO') {
-              setScore(s => s + 1);
+              scoreRef.current += 1;
             } else {
-              setErrors(e => e + 1);
+              errorsRef.current += 1;
             }
-            continue; // Item collected
+            // Trigger check for game end in a safe place
+            continue;
           }
         }
 
-        // Remove if off screen
         if (nextY < 110) {
           next.push({ ...item, y: nextY });
         }
@@ -75,21 +80,41 @@ export const RainOfYesNo: React.FC<MinigameProps> = ({ onSim, onNao }) => {
       
       return next;
     });
-  }, [catcherPos]);
+    // Force a re-render to update HUD and catcher
+    setRenderTrigger(prev => prev + 1);
+  }, []);
 
-  const gameLoop = useCallback((time: number) => {
-    if (!isPlaying) return;
-    
-    spawnItem(time);
-    updateItems();
-    
-    // Increase difficulty every 5s
-    if (Math.floor(time / 5000) > difficulty - 1) {
-      setDifficulty(d => Math.min(d + 1, 10));
+  const checkEndOfGame = useCallback(() => {
+    if (scoreRef.current >= WIN_SCORE) {
+      setIsPlaying(false);
+      onNao();
+      return true;
+    } 
+    if (errorsRef.current >= MAX_ERRORS) {
+      setIsPlaying(false);
+      onSim();
+      return true;
+    }
+    return false;
+  }, [onSim, onNao]);
+
+  const gameLoop = useCallback((currentTime: number) => {
+    if (gameStartTimeRef.current === null) {
+      gameStartTimeRef.current = currentTime;
     }
 
-    requestRef.current = requestAnimationFrame(gameLoop);
-  }, [isPlaying, spawnItem, updateItems, difficulty]);
+    const gameTime = currentTime - gameStartTimeRef.current;
+    
+    // Update difficulty based on gameTime (every 5 seconds)
+    difficultyRef.current = Math.min(Math.floor(gameTime / 5000) + 1, 10);
+
+    spawnItem(currentTime);
+    updateItems();
+    
+    if (!checkEndOfGame()) {
+      requestRef.current = requestAnimationFrame(gameLoop);
+    }
+  }, [spawnItem, updateItems, checkEndOfGame]);
 
   useEffect(() => {
     if (isPlaying) {
@@ -105,24 +130,16 @@ export const RainOfYesNo: React.FC<MinigameProps> = ({ onSim, onNao }) => {
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
     const x = ((clientX - rect.left) / rect.width) * 100;
-    setCatcherPos(Math.max(0, Math.min(100, x)));
+    catcherPosRef.current = Math.max(0, Math.min(100, x));
+    setRenderTrigger(prev => prev + 1); // Update UI
   };
 
-  // Check Game Over
-  useEffect(() => {
-    if (score >= WIN_SCORE) {
-      setIsPlaying(false);
-      onNao(); // Logic: You persisted in the challenge
-    } else if (errors >= MAX_ERRORS) {
-      setIsPlaying(false);
-      onSim(); // Logic: You failed to avoid YES objects
-    }
-  }, [score, errors, onSim, onNao]);
-
   const start = () => {
-    setScore(0);
-    setErrors(0);
-    setDifficulty(1);
+    scoreRef.current = 0;
+    errorsRef.current = 0;
+    difficultyRef.current = 1;
+    gameStartTimeRef.current = null;
+    lastSpawnTimeRef.current = 0;
     setItems([]);
     setIsPlaying(true);
   };
@@ -134,7 +151,7 @@ export const RainOfYesNo: React.FC<MinigameProps> = ({ onSim, onNao }) => {
       onMouseMove={(e) => handleMove(e.clientX)}
       onTouchMove={(e) => handleMove(e.touches[0].clientX)}
     >
-      {!isPlaying && score === 0 && errors === 0 && (
+      {!isPlaying && scoreRef.current === 0 && errorsRef.current === 0 && (
         <div className={styles.overlay}>
           <h3>Chuva de Respostas</h3>
           <p>Pegue os <strong>NÃOS</strong><br/>Evite os <strong>SIMS</strong></p>
@@ -144,14 +161,14 @@ export const RainOfYesNo: React.FC<MinigameProps> = ({ onSim, onNao }) => {
 
       <div className={styles.hud}>
         <div className={styles.stats}>
-          <span>Coletados: {score}/{WIN_SCORE}</span>
+          <span>Coletados: {scoreRef.current}/{WIN_SCORE}</span>
           <div className={styles.lives}>
             {Array.from({ length: MAX_ERRORS }).map((_, i) => (
-              <div key={i} className={`${styles.heart} ${i < (MAX_ERRORS - errors) ? styles.heartFull : styles.heartEmpty}`} />
+              <div key={i} className={`${styles.heart} ${i < (MAX_ERRORS - errorsRef.current) ? styles.heartFull : styles.heartEmpty}`} />
             ))}
           </div>
         </div>
-        <div className={styles.level}>Nível {difficulty}</div>
+        <div className={styles.level}>Nível {difficultyRef.current}</div>
       </div>
 
       <div className={styles.playArea}>
@@ -167,7 +184,7 @@ export const RainOfYesNo: React.FC<MinigameProps> = ({ onSim, onNao }) => {
         
         <div 
           className={styles.catcher} 
-          style={{ left: `${catcherPos}%` }}
+          style={{ left: `${catcherPosRef.current}%` }}
         >
           <div className={styles.bucket} />
         </div>

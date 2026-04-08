@@ -20,9 +20,11 @@ export const FindTheNo: React.FC<MinigameProps> = ({ onSim, onNao }) => {
   const [positions, setPositions] = useState([0, 1, 2]); // Mapping of slots [0,1,2] to cup indices
   const [contents, setContents] = useState<ContentType[]>(['NÃO', 'NÃO', 'SIM']);
   const [selection, setSelection] = useState<number | null>(null);
+  
+  const initializedRef = useRef(false);
 
   // Initialize round
-  const initRound = useCallback(() => {
+  const initRound = useCallback((currentRound: number) => {
     const newContents: ContentType[] = ['NÃO', 'NÃO', 'SIM'];
     newContents.sort(() => Math.random() - 0.5);
     setContents(newContents);
@@ -37,10 +39,11 @@ export const FindTheNo: React.FC<MinigameProps> = ({ onSim, onNao }) => {
   }, []);
 
   useEffect(() => {
-    if (round === 0 && gameState === 'preview') {
-      initRound();
+    if (!initializedRef.current) {
+      initializedRef.current = true;
+      initRound(0);
     }
-  }, [round, gameState, initRound]);
+  }, [initRound]);
 
   // Shuffling logic
   useEffect(() => {
@@ -68,7 +71,7 @@ export const FindTheNo: React.FC<MinigameProps> = ({ onSim, onNao }) => {
 
     return () => clearInterval(interval);
   }, [gameState, round]);
-
+  
   const handlePick = (slotIndex: number) => {
     if (gameState !== 'awaitingSelection') return;
 
@@ -76,32 +79,31 @@ export const FindTheNo: React.FC<MinigameProps> = ({ onSim, onNao }) => {
     setSelection(slotIndex);
     setGameState('revealingChoice');
 
+    const isMatchWinner = contents[cupIndex] === 'NÃO';
+    const newScore = isMatchWinner ? score + 1 : score;
+
     setTimeout(() => {
       setGameState('roundResult');
-      if (contents[cupIndex] === 'NÃO') {
-        setScore(s => s + 1);
+      if (isMatchWinner) {
+        setScore(newScore);
       }
       
       setTimeout(() => {
         if (round < 4) {
           setRound(r => r + 1);
-          initRound();
+          initRound(round + 1);
         } else {
+          // Explicitly decide based on the accumulated score including this round
+          if (newScore >= 3) {
+            onNao();
+          } else {
+            onSim();
+          }
           setGameState('matchResult');
         }
       }, 1500);
     }, 1000);
   };
-
-  useEffect(() => {
-    if (gameState === 'matchResult') {
-      if (score >= 3) {
-        onNao();
-      } else {
-        onSim();
-      }
-    }
-  }, [gameState, score, onSim, onNao]);
 
   return (
     <div className={styles.container}>

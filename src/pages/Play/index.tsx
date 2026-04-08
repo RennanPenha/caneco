@@ -10,11 +10,19 @@ import styles from './Play.module.css';
 
 export default function Play() {
   const { token } = useParams();
-  const { config, setConfig, status, currentStep, totalSteps, resolveStep } = usePlayStore();
+  const { 
+    config, setConfig, status, currentStep, totalSteps, resolveStep, 
+    nextStep, prevStep, setStep, reset 
+  } = usePlayStore();
   const [lives, setLives] = React.useState<number | undefined>(undefined);
   
   // Local creator state as fallback for testing without Supabase
   const creatorConfig = useCreatorStore();
+
+  useEffect(() => {
+    // Reset store on mount and unmount for safety
+    return () => reset();
+  }, [reset]);
 
   useEffect(() => {
     // Reset lives when step changes
@@ -53,6 +61,14 @@ export default function Play() {
           onLifeChange={setLives}
         />
       </CardShell>
+
+      {/* QA Toolbar */}
+      <div className={styles.qaToolbar}>
+        <button onClick={prevStep}>Anterior</button>
+        <button onClick={() => setStep(currentStep)}>Reset Atual</button>
+        <button onClick={nextStep}>Próximo</button>
+        <div className={styles.qaLabel}>MODO QA: Step {currentStep}</div>
+      </div>
     </div>
   );
 }

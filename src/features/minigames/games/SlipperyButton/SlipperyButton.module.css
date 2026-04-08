@@ -41,9 +41,15 @@
   cursor: crosshair;
 }
 
-.hint, .hintSuccess {
+.hintContainer {
   position: absolute;
-  bottom: -40px;
+  top: 20px;
+  width: 100%;
+  text-align: center;
+  pointer-events: none;
+}
+
+.hint, .hintSuccess {
   font-size: 0.8rem;
   font-weight: 700;
   opacity: 0.5;
