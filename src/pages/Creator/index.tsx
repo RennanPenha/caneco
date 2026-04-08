@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useCreatorStore } from '@/state/useCreatorStore';
 import { CardShell } from '@/components/recipient/CardShell';
 import { GiphySelector } from '@/components/creator/GiphySelector';
 import { PaletteSelector } from '@/components/creator/PaletteSelector';
+import { ATOMO_THEMES } from '@/styles/themes';
 import styles from './Creator.module.css';
 
 export default function Creator() {
@@ -13,13 +14,17 @@ export default function Creator() {
     recipientName, setRecipient 
   } = useCreatorStore();
 
+  const currentTheme = useMemo(() => {
+    return ATOMO_THEMES.find(t => t.id === themeId) || ATOMO_THEMES[0];
+  }, [themeId]);
+
   const handleFinish = () => {
     // Basic validation
     if (!question || !giphyId) {
       alert('Por favor, preencha a pergunta e escolha um GIF!');
       return;
     }
-    // Logic for next phase: Redirect to checkout or summary
+    // Logic for next phase: Redirect to checkout
     alert('Pronto para o checkout! (Próxima fase)');
   };
 
@@ -77,13 +82,16 @@ export default function Creator() {
           </section>
         </div>
 
-        <button className={styles.finishBtn} onClick={handleFinish}>
+        <button className={styles.finishBtn} onClick={handleFinish} type="button">
           Continuar para Checkout — R$ 9,90
         </button>
       </aside>
 
       {/* Preview Area */}
-      <main className={styles.previewArea}>
+      <main 
+        className={styles.previewArea} 
+        style={{ background: currentTheme.background }}
+      >
         <div className={styles.previewLabels}>
           <span className={styles.badge}>Preview Final</span>
           <p className={styles.previewDesc}>É assim que seu cartão vai aparecer.</p>

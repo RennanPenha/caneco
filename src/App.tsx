@@ -3,14 +3,13 @@ import Home from './pages/Home';
 import Creator from './pages/Creator';
 import Checkout from './pages/Checkout';
 import Play from './pages/Play';
+import { BackgroundAtmosphere } from './components/common/BackgroundAtmosphere';
 import './styles/global.css';
 
 function App() {
   return (
     <Router>
-      <div className="atmosphere">
-        <div className="particles-overlay" />
-      </div>
+      <BackgroundAtmosphere />
       
       <Routes>
         <Route path="/" element={<Home />} />

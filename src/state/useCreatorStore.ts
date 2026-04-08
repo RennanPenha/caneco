@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 
 interface CreatorState {
   question: string;
@@ -16,23 +17,30 @@ interface CreatorState {
   reset: () => void;
 }
 
-export const useCreatorStore = create<CreatorState>((set) => ({
-  question: 'Bora liberar esse caneco?',
-  giphyId: '',
-  themeId: 'default',
-  recipientName: '',
-  email: '',
+export const useCreatorStore = create<CreatorState>()(
+  persist(
+    (set) => ({
+      question: 'Bora liberar esse caneco?',
+      giphyId: '',
+      themeId: 'romance',
+      recipientName: '',
+      email: '',
 
-  setQuestion: (question) => set({ question }),
-  setGiphy: (giphyId) => set({ giphyId }),
-  setTheme: (themeId) => set({ themeId }),
-  setRecipient: (recipientName) => set({ recipientName }),
-  setEmail: (email) => set({ email }),
-  reset: () => set({ 
-    question: 'Bora liberar esse caneco?', 
-    giphyId: '', 
-    themeId: 'default', 
-    recipientName: '', 
-    email: '' 
-  }),
-}));
+      setQuestion: (question) => set({ question }),
+      setGiphy: (giphyId) => set({ giphyId }),
+      setTheme: (themeId) => set({ themeId }),
+      setRecipient: (recipientName) => set({ recipientName }),
+      setEmail: (email) => set({ email }),
+      reset: () => set({ 
+        question: 'Bora liberar esse caneco?', 
+        giphyId: '', 
+        themeId: 'romance', 
+        recipientName: '', 
+        email: '' 
+      }),
+    }),
+    {
+      name: 'caneco-creator-storage',
+    }
+  )
+);
