@@ -75,11 +75,11 @@ export default function Play() {
 
 function getMinigameName(step: number) {
   const names = [
-    '01. Slippery Button',
-    '02. Find the NO',
-    '03. Rain of YES/NO',
-    '04. Slide Puzzle',
-    '05. Narrow Path'
+    '01. Botão escorregadio',
+    '02. Chuva de respostas',
+    '03. Jogo dos copos',
+    '04. Quebra-cabeça',
+    '05. Caminho estreito'
   ];
-  return names[step] || 'Caneco Challenge';
+  return names[step] || 'Desafio Caneco';
 }

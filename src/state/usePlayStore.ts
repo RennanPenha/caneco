@@ -37,7 +37,12 @@ export const usePlayStore = create<PlayState>((set) => ({
   results: {},
   status: 'loading',
 
-  setConfig: (config) => set({ config, status: 'playing', currentStep: 0, results: {} }),
+  setConfig: (config) => set({ 
+    config, 
+    status: 'playing', 
+    currentStep: 0, 
+    results: {} 
+  }),
 
   resolveStep: (outcome) => set((state) => {
     // If SIM, we end immediately

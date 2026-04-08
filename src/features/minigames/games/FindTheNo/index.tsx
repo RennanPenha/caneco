@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { MinigameProps } from '../../types';
 import styles from './FindTheNo.module.css';
 
