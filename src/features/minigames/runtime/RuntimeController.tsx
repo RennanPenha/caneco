@@ -9,9 +9,10 @@ import { NarrowPath } from '../games/NarrowPath';
 interface RuntimeControllerProps {
   step: number;
   onResolve: (outcome: GameOutcome) => void;
+  onLifeChange?: (lives: number) => void;
 }
 
-export const RuntimeController: React.FC<RuntimeControllerProps> = ({ step, onResolve }) => {
+export const RuntimeController: React.FC<RuntimeControllerProps> = ({ step, onResolve, onLifeChange }) => {
   const handleSim = () => onResolve('SIM');
   const handleNao = () => onResolve('NÃO');
 
@@ -25,7 +26,7 @@ export const RuntimeController: React.FC<RuntimeControllerProps> = ({ step, onRe
     case 3:
       return <SlidePuzzle onSim={handleSim} onNao={handleNao} />;
     case 4:
-      return <NarrowPath onSim={handleSim} onNao={handleNao} />;
+      return <NarrowPath onSim={handleSim} onNao={handleNao} onLifeChange={onLifeChange} />;
     default:
       return <div>Fim do desafio.</div>;
   }

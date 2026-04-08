@@ -11,13 +11,18 @@ import styles from './Play.module.css';
 export default function Play() {
   const { token } = useParams();
   const { config, setConfig, status, currentStep, totalSteps, resolveStep } = usePlayStore();
+  const [lives, setLives] = React.useState<number | undefined>(undefined);
   
   // Local creator state as fallback for testing without Supabase
   const creatorConfig = useCreatorStore();
 
   useEffect(() => {
+    // Reset lives when step changes
+    setLives(undefined);
+  }, [currentStep]);
+
+  useEffect(() => {
     // In a real scenario, we'd fetch from Supabase here using the token
-    // For now, if no token or token is 'dev', we use the creator's current draft
     if (!config) {
       setConfig({
         question: creatorConfig.question,
@@ -40,10 +45,12 @@ export default function Play() {
         minigameName={getMinigameName(currentStep)}
         currentStep={currentStep + 1}
         totalSteps={totalSteps}
+        lives={lives}
       >
         <RuntimeController 
           step={currentStep} 
           onResolve={resolveStep} 
+          onLifeChange={setLives}
         />
       </CardShell>
     </div>

@@ -7,6 +7,7 @@ interface CardShellProps {
   minigameName: string;
   currentStep: number;
   totalSteps: number;
+  lives?: number; // Added for NarrowPath support
   children: React.ReactNode;
 }
 
@@ -15,12 +16,20 @@ export const CardShell: React.FC<CardShellProps> = ({
   minigameName,
   currentStep,
   totalSteps,
+  lives,
   children,
 }) => {
   return (
     <div className={styles.cardShell}>
       <header className={styles.header}>
-        <div style={{ width: 24 }} /> {/* Spacer for symmetry */}
+        <div className={styles.livesContainer}>
+          {lives !== undefined && Array.from({ length: 3 }).map((_, i) => (
+            <div 
+              key={i} 
+              className={`${styles.heart} ${i < lives ? styles.heartFull : styles.heartEmpty}`} 
+            />
+          ))}
+        </div>
         <h1 className={styles.questionText}>{question}</h1>
         <button className={styles.iconButton}>
           <Volume2 size={24} />

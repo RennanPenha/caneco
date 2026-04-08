@@ -25,6 +25,21 @@
   align-items: center;
 }
 
+.livesContainer {
+  display: flex;
+  gap: 4px;
+  width: 40px;
+}
+
+.heart {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.heartFull { background: var(--color-no-red); }
+.heartEmpty { background: #eee; }
+
 .questionText {
   color: var(--color-steel-blue);
   font-weight: 800;
