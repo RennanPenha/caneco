@@ -1,41 +1,57 @@
-# Minigame 01 — Slippery Button (Botão Escorregadio)
+# Minigame 01 — Slippery Button
 
 ## 1. Visão Geral
-O minigame de abertura que estabelece imediatamente a regra do universo Caneco: o "Não" é difícil e o "Sim" é o caminho da menor resistência.
+O minigame inicial. Introduz a assimetria central: o "Sim" é estático e fácil, o "Não" foge do jogador.
 
 ## 2. Propósito & Fantasia
-- **Propósito**: Introduzir a assimetria YES/NO sem palavras, apenas através da interação.
-- **Fantasia**: A sensação de tentar pegar algo que tem vontade própria e foge, gerando uma leve frustração cômica.
+- **Propósito**: Estabelecer a regra de "Não = Difícil" de forma humorística.
+- **Fantasia**: Tentar clicar em algo que tem "vontade própria".
 
 ## 3. Lógica de Assimetria
-- **SIM**: Um botão estático, grande, atraente e fácil de clicar.
-- **NÃO**: Um botão que detecta a proximidade do cursor ou dedo e se desloca para uma nova posição aleatória.
+- **SIM (Fácil)**: Botão estático, centralizado, pronto para o clique.
+- **NÃO (Difícil)**: Botão que detecta proximidade e se move para uma posição aleatória.
 
-## 4. Regras e Inputs
-- **Input**: Mouse (Hover/Click) ou Touch (TouchStart/DPI proximity).
-- **Regra Principal**: O botão de "Não" deve fugir 3 vezes antes de permitir ser clicado.
-- **Dificuldade Progressiva**: A cada fuga, o botão pode se mover mais rápido ou para mais longe.
+## 4. Regra Principal
+O botão NÃO deve fugir do cursor/toque quando o usuário tenta interagir.
 
-## 5. Fluxo da Rodada
-1. O cartão carrega com o SIM e o NÃO centralizados.
-2. O jogador tenta interagir.
-3. Se hover no SIM → Botão brilha levemente.
-4. Se hover no NÃO → Botão "pula" para um canto aleatório do cartão.
-5. Após 3 pulos bem-sucedidos do botão, ele para de fugir (fica "cansado").
+## 5. Inputs do Jogador
+- Mouse (Hover/Click)
+- Touch (Tap/Proximity)
 
-## 6. Condições de Vitória/Falha
-- **Vitória (Win)**: Clicar em qualquer um dos botões. Ambos levam ao próximo minigame, mas o resultado é registrado internamente.
-- **Falha (Loss)**: Não há condição de falha técnica (impossível perder), apenas desistência do usuário.
+## 6. Fluxo da Rodada
+1. Card carrega com os dois botões.
+2. O usuário tenta acertar o NÃO.
+3. O botão NÃO pula para uma nova coordenada dentro dos limites do card.
+4. Após X interações bem-sucedidas (`pending decision`), o NÃO se torna clicável.
 
-## 7. Comportamentos
-- **Botão SIM**: Estilo 3D Verde, centralizado à esquerda. Reação de clique física (scale down).
-- **Botão NÃO**: Estilo 3D Vermelho, inclinado 5°. Reação de fuga: animação de "slide" rápido com easing `power4.out`.
+## 7. Condição de Vitória (Next Slide)
+- Clicar no SIM ou no NÃO (após o comportamento de fuga).
 
-## 8. Feedback & UI
-- **Visual**: Partículas leves na posição de onde o botão saiu. Bloom vermelho intenso no botão NÃO.
-- **Sonoro** (Post-MVP): Som de "woosh" na fuga e "click" seco no acerto.
-- **UI**: Labels "Sim" e "Não" em branco, fonte Nunito bold.
+## 8. Condição de Falha
+- Nenhuma falha técnica; apenas desistência por tempo ou cansaço.
 
-## 9. Edge Cases & Pendências
-- **Edge Case**: Botão fugir para fora dos limites do cartão no mobile. (Solução: O cálculo de posição deve considerar o padding interno do container).
-- **Pending Decision**: O botão deve fugir infinitas vezes ou ter um limite (3-5 vezes) para não frustrar o usuário? (`Definido: 3 vezes para o MVP`).
+## 9. Comportamentos
+- **SIM**: Brilha suavemente no hover; animação de clique 3D.
+- **NÃO**: Foge com animação de `slide` rápido; inclinado (tilted) para sugerir instabilidade.
+
+## 10. Feedback Visual e Sonoro
+- **Visual**: Partículas no ponto de origem da fuga; glow vermelho intenso no NÃO.
+- **Sonoro**: `pending decision`.
+
+## 11. Elementos de UI
+- Botão SIM (Verde)
+- Botão NÃO (Vermelho, 5° tilt)
+- Pergunta principal no topo.
+
+## 12. Edge Cases
+- Botão pular para cima de elementos de UI (ajuda, volume).
+- Loop infinito de fuga frustrando o usuário.
+
+## 13. Dependências Técnicas
+- Engine de colisão/proximidade simples.
+- Gerador de coordenadas aleatórias com restrição de área.
+
+## 14. Pontos Pendentes (Pending Decision)
+- [ ] Quantos "pulos" o NÃO dá antes de ser capturado?
+- [ ] O botão reseta a posição se o mouse sair do card?
+

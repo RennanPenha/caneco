@@ -1,37 +1,52 @@
-# Minigame 05 — Narrow Path (Caminho Estreito)
+# Minigame 05 — Narrow Path
 
 ## 1. Visão Geral
-O desafio final de destreza. Um labirinto de linha única onde um erro leva ao início ou ao caminho mais fácil.
+O desafio final. Um labirinto de linha única (estilo "wire buzz game").
 
 ## 2. Propósito & Fantasia
-- **Propósito**: A prova definitiva de intenção. Para dizer "NÃO", você deve ser extremamente preciso e persistente.
-- **Fantasia**: Passar a linha pela agulha. Concentração absoluta.
+- **Propósito**: Último teste de destreza; chegar ao NÃO é um feito de concentração.
+- **Fantasia**: Steady hand (concentração e precisão).
 
 ## 3. Lógica de Assimetria
-- **Caminho SIM**: Uma estrada larga, reta e curta.
-- **Caminho NÃO**: Um labirinto sinuoso, extremamente estreito e longo.
+- **SIM (Fácil)**: Caminho reto, largo e curto.
+- **NÃO (Difícil)**: Caminho sinuoso, extremamente estreito e longo.
 
-## 4. Regras e Inputs
-- **Input**: Drag progressivo (manter o dedo/mouse pressionado e seguir o caminho).
-- **Regra Principal**: Se o cursor encostar na "parede" (fora do caminho), ele volta ao checkpoint anterior.
-- **Checkpoints**: O caminho SIM não tem checkpoints (não precisa). O caminho NÃO tem 3 checkpoints.
+## 4. Regra Principal
+Guiar o pointer/dedo até o final do caminho sem encostar nas "bordas" (walls).
 
-## 5. Fluxo da Rodada
-1. O jogador vê um ponto de partida (START) e dois pontos de chegada (SIM e NÃO).
-2. Para o SIM, basta arrastar 50px para a esquerda.
-3. Para o NÃO, o jogador deve percorrer uma trilha de 300px cheia de curvas.
+## 5. Inputs do Jogador
+- Mouse (Drag constante)
+- Touch (Tap and Follow)
 
-## 6. Condições de Vitória/Falha
-- **Vitória (NÃO)**: Completar o percurso sinuoso sem sair das bordas.
-- **Vitória (SIM)**: Completar o percurso curto OU desistir do percurso longo após 3 falhas.
+## 6. Fluxo da Rodada
+1. O ponto de partida está no centro.
+2. O usuário deve escolher qual caminho percorrer.
+3. Encostar na borda ativa o comportamento de falha.
 
-## 7. Comportamentos
-- **Paredes**: Se o mouse sair do `path`, o elemento volta para a posição do último checkpoint com um efeito de "mola".
+## 7. Condição de Vitória (Next Slide)
+- Alcançar o final de qualquer um dos caminhos.
 
-## 8. Feedback & UI
-- **Visual**: A trilha vai ficando vermelha conforme o jogador avança para o NÃO. O SIM brilha em verde suave.
-- **UI**: Mensagem discreta "Falta pouco..." quando o jogador passa do último checkpoint do NÃO.
+## 8. Condição de Falha
+- Encostar na borda reseta para o checkpoint mais próximo (`pending decision`).
 
-## 9. Edge Cases & Pendências
-- **Edge Case**: Diferença de sensibilidade entre mouse e touch. (Solução: Calcular a largura do caminho em `%` da largura do cartão ou `vw/vh` para garantir jogabilidade em qualquer tela).
-- **Pending Decision**: Deve haver um limite de tempo total para o card? (`Decidido: Não, mas este minigame é o último e deve ter o maior peso emocional`).
+## 9. Comportamentos
+- **SIM**: Sem atrito, percurso rápido.
+- **NÃO**: Exige movimentos milimétricos.
+
+## 10. Feedback Visual e Sonoro
+- **Visual**: Vibração da tela ao encostar na borda; brilho pulsante no final do caminho.
+- **Sonoro**: `pending decision`.
+
+## 11. Elementos de UI
+- Caminhos desenhados no canvas do card.
+- Cursor/Ponto do jogador em alta visibilidade.
+
+## 12. Edge Cases
+- Dedo do usuário tapando o próprio cursor no mobile.
+
+## 13. Dependências Técnicas
+- Path detection/Collision system.
+
+## 14. Pontos Pendentes (Pending Decision)
+- [ ] Se o usuário falhar X vezes no caminho do NÃO, o jogo o força para o SIM?
+- [ ] Existem "vidas" ou o reset é infinito?

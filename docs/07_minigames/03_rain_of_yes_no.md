@@ -1,38 +1,53 @@
-# Minigame 03 — Rain of YES/NO (Chuva de SIM/NÃO)
+# Minigame 03 — Rain of YES/NO
 
 ## 1. Visão Geral
-Um minigame de reflexo e agilidade onde o jogador deve "capturar" a resposta desejada enquanto ela cai pela tela.
+Desafio de reação e precisão. Bolhas de SIM e NÃO caem pela tela em velocidades diferentes.
 
 ## 2. Propósito & Fantasia
-- **Propósito**: Testar a coordenação motora do usuário para escolher o caminho difícil.
-- **Fantasia**: Chuva de ideias/opções; o fácil cai no colo, o difícil exige esforço.
+- **Propósito**: Transformar a escolha em um ato de "pegar" a oportunidade certa rapidamente.
+- **Fantasia**: Catch/Harvest (pegando o que cai do céu).
 
 ## 3. Lógica de Assimetria
-- **SIM**: Bolhas grandes, lentas, em grande quantidade.
-- **NÃO**: Bolhas pequenas, muito rápidas e raras.
+- **SIM (Fácil)**: Bolhas grandes, lentas, em maior volume.
+- **NÃO (Difícil)**: Bolhas pequenas, muito velozes, raras.
 
-## 4. Regras e Inputs
-- **Input**: Touch/Clique sobre os elementos em queda.
-- **Regra Principal**: O primeiro elemento capturado define o resultado da rodada.
-- **Física**: Gravidade simulada constante.
+## 4. Regra Principal
+Capturar a bolha desejada antes que ela saia da área do card.
 
-## 5. Fluxo da Rodada
-1. Começa a "chuva" de bolhas verdes escritas "Sim".
-2. Após 2 segundos, um único "Não" vermelho passa em alta velocidade diagonal ou vertical.
-3. O jogador tem 3 chances (3 ondas de chuva) de pegar o "Não" rápido.
+## 5. Inputs do Jogador
+- Touch (Tap) ou Mouse (Click).
 
-## 6. Condições de Vitória/Falha
-- **Vitória (NÃO)**: Clicar na bolha vermelha rápida.
-- **Vitória (SIM)**: Clicar em qualquer bolha verde lenta OU deixar o tempo acabar sem pegar nada.
+## 6. Fluxo da Rodada
+1. Elementos começam a cair em fluxos randômicos.
+2. O jogador deve mirar na resposta desejada.
+3. O primeiro clique válido encerra a rodada.
 
-## 7. Comportamentos
-- **Bolhas SIM**: Movimento linear simples `top -> bottom`.
-- **Bolhas NÃO**: Movimento com `jitter` (vibração) e velocidade 3x maior.
+## 7. Condição de Vitória (Next Slide)
+- Capturar QUALQUER bolha (cada uma gera seu respectivo resultado).
 
-## 8. Feedback & UI
-- **Visual**: Efeito de "pop" (explosão de partículas) quando uma bolha é clicada.
-- **UI**: Display centralizado da pergunta para manter o contexto.
+## 8. Condição de Falha
+- Nenhuma falha (se nada for pego em X segundos, avança como SIM — `pending decision`).
 
-## 9. Edge Cases & Pendências
-- **Edge Case**: Lag no rendering dificultando a captura do "Não" rápido. (Solução: Usar Canvas API ou otimizar CSS Transitions).
-- **Pending Decision**: Deve haver um sistema de vidas aqui? (`Decidido: Não. Se perder o reflexo, o "Sim" é o resultado padrão`).
+## 9. Comportamentos
+- **SIM**: Movimento linear simples, fácil de prever.
+- **NÃO**: Movimento acelerado, talvez com trajetórias diagonais.
+
+## 10. Feedback Visual e Sonoro
+- **Visual**: Efeito de "estouro" de bolha; trilha visual no NÃO.
+- **Sonoro**: `pending decision`.
+
+## 11. Elementos de UI
+- Área de queda delimitada pelo card.
+- Pergunta centralizada em background fixo.
+
+## 12. Edge Cases
+- Muitos elementos na tela causando perda de performance.
+- Elemento NÃO nascer exatamente em cima do cursor do usuário.
+
+## 13. Dependências Técnicas
+- Sistema de partículas/spawn em loop.
+- Cálculo de colisão por coordenada.
+
+## 14. Pontos Pendentes (Pending Decision)
+- [ ] Qual a velocidade de queda ideal para o NÃO ser "desafiador mas possível"?
+- [ ] O que acontece se o usuário não clicar em nada? (Auto-SIM?)

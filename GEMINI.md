@@ -20,6 +20,11 @@ To prevent re-reading the entire project context repeatedly, follow these routin
 | Uncertainty / Gaps | `docs/03_context_query_protocol.md` |
 | MVP Scope check | `docs/06_mvp_scope.md` |
 | Minigame Logic | `docs/07_minigames/[game_name].md` |
+| Creator Flow | `docs/08_creator_flow.md` |
+| Recipient Journey | `docs/09_recipient_flow.md` |
+| Checkout / Payments | `docs/10_checkout_architecture.md` |
+| Data / Entities | `docs/11_data_model.md` |
+| Tracking / Events | `docs/12_tracking_and_analytics.md` |
 
 ---
 

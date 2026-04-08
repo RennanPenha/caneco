@@ -1,71 +1,74 @@
-# 06 — MVP Scope (Escopo Formal)
+# 06 — MVP Scope
 
-## 1. Definição do MVP
-O MVP do Caneco é uma plataforma funcional de "build-pay-play" que permite a criação de cartões interativos personalizados, processamento de pagamento via Shopify e uma experiência de minigames assimétricos para o destinatário.
+## 1. Visão Geral do MVP
+O MVP (Minimum Viable Product) do Caneco foca na jornada completa: **Criação customizada** -> **Pagamento via Shopify** -> **Experiência Interativa do Destinatário**.
 
 ---
 
 ## 2. In Scope (O que entra)
 
 ### Fluxo do Criador (Creator Flow)
-- Painel de edição simples (Input de texto para a pergunta principal + Seletor de GIF via Giphy API).
-- Seleção de paleta de cores (3 opções pré-definidas: Romântico, Provocativo, Minimalista).
-- Preview estático ou semi-interativo do cartão.
-- Redirecionamento para Checkout (Shopify).
-- Landing page de sucesso pós-pagamento com cópia do link e envio por e-mail.
+- Interface de edição sem login.
+- Edição de texto da pergunta principal.
+- Busca e seleção de GIF via Giphy API.
+- Seleção de 3 paletas de cores pré-definidas (Preset Atmosférico).
+- Geração de checkout seguro no Shopify.
+- E-mail automático com link do cartão após confirmação de pagamento.
 
 ### Fluxo do Destinatário (Recipient Flow)
-- Carregamento imediato do cartão via URL única.
-- Sequência fixa de 5 minigames (detalhados abaixo).
-- Lógica de assimetria central (SIM = fácil / NÃO = difícil).
-- Tela de resultado final baseada na escolha acumulada ou final do usuário.
-- Registro anônimo do resultado para consulta do criador.
+- Carregamento do card centrado na tela sobre fundo atmosférico.
+- Sequência linear de 5 minigames assíncronos.
+- Lógica de "SIM = Fácil / NÃO = Difícil".
+- Tela de desfecho (Reveal) baseada no resultado final.
+- Registro anônimo de interações.
 
-### Minigames do MVP
-1. **Slippery Button**: O botão de "Não" foge do cursor.
-2. **Find the NO**: Um mar de botões "Sim" com um "Não" escondido/camuflado.
-3. **Rain of YES/NO**: Elementos caindo; pegar "Sim" é trivial, pegar "Não" exige reflexo.
-4. **Slide Puzzle**: Quebra-cabeça de deslizar que forma "Sim" em 2 movimentos ou "Não" em 15.
-5. **Narrow Path**: Guiar um elemento por um caminho estreito para o "Não" ou largo para o "Sim".
-
----
-
-## 3. Out of Scope (O que NÃO entra)
-- Login/Cadastro de usuário antes da compra.
-- Dashboard de gerenciamento de cartões para o criador.
-- Edição do cartão após o pagamento realizado.
-- Seleção/Troca da ordem dos minigames.
-- Inclusão de novos minigames além dos 5 fixos.
-- SFX (Efeitos Sonoros) e Música (ficará para V1.1).
-- Tradução para outros idiomas (MVP apenas PT-BR).
+### Minigames Selecionados
+1. **Slippery Button**: O clássico botão que foge.
+2. **Find the NO**: Busca visual em mar de opções contrárias.
+3. **Rain of YES/NO**: Coleta de elementos em queda com velocidades distintas.
+4. **Slide Puzzle**: Reorganização de letras/peças para formar a resposta.
+5. **Narrow Path**: Teste de precisão e destreza em caminho sinuoso.
 
 ---
 
-## 4. Elementos Fixos vs. Configuráveis
-
-| Elemento | Status | Detalhes |
-|---|-|---|
-| Pergunta Principal | **Configurável** | Texto inserido pelo criador. |
-| GIF Central | **Configurável** | Escolhido pelo criador via busca Giphy. |
-| Paleta de Cores | **Configurável** | 3 presets fixos. |
-| Ordem dos Minigames | **Fixo** | Sempre 01 a 05. |
-| Pergunta Center-Card | **Fixo** | "Bora liberar esse caneco?" (ou similar padrão). |
-| Layout do Cartão | **Fixo** | Estrutura White-Card + Background Atmosférico. |
+## 3. Out of Scope (Pós-MVP)
+- Dashboard de analytics para o criador.
+- Edição do cartão após o link gerado.
+- Seleção manual da ordem dos minigames.
+- Inclusão de novos minigames/customização de mecânicas.
+- Trilhas sonoras complexas e SFX (somente visual no MVP).
 
 ---
 
-## 5. Dependências Técnicas e Limitações
-- **Shopify**: O checkout é externo. O sistema depende de um webhook ou redirecionamento com `order_id` para ativar o cartão.
-- **Giphy API**: Dependência de terceiros para busca de GIFs.
-- **Armazenamento**: Persistência simples dos metadados do cartão associados a um UUID.
-- **Limitação**: O cartão é de uso único ou expira após X dias após o primeiro play? (`pending decision`).
+## 4. Estrutura de Customização
+
+| Elemento | Tipo | Flexibilidade |
+|---|---|---|
+| Pergunta Principal | Texto | Total (pelo criador) |
+| GIF Central | Imagem | Seleção via Giphy |
+| Paleta de Background | Estilo | 3 Opções fixas |
+| Mecânicas | Lógica | Fixas (Asimetria YES/NO) |
+| Ordem de Games | Sequência | Fixa (01 ao 05) |
 
 ---
 
-## 6. Pending Decisions (Bloqueadores)
-- [ ] **Mecânica de Falha**: O que acontece se o jogador "perder" no Narrow Path?
-- [ ] **Confirmação de Compra**: O link é gerado IMEDIATAMENTE após o checkout ou o criador precisa esperar um e-mail?
-- [ ] **Post-Play**: O criador recebe um e-mail dizendo que o destinatário respondeu?
+## 5. Dependências Técnicas
+- **Shopify Checkouts API**: Processamento de transações.
+- **Webhook Integration**: Escuta de `orders/paid` para ativação de cards.
+- **Giphy API**: Engine de busca de assets visuais.
+- **UUID Generation**: Para tokens de acesso únicos e seguros.
 
 ---
-**Status**: Documento operacional. Não implementar funcionalidades fora desta lista sem revisão de escopo.
+
+## 6. Limitações Assumidas
+- Sem suporte a múltiplos idiomas (MVP em PT-BR).
+- Sem salvamento de rascunhos em nuvem (somente local do browser).
+- Sem suporte a upload de arquivos de imagem próprios (somente Giphy).
+
+---
+
+## 7. Pendências de Decisão (Pending Decision)
+- [ ] **Mecânica de Falha**: O card encerra se o usuário "perder" no Narrow Path ou ele é forçado ao SIM?
+- [ ] **Expiração**: Quanto tempo o link do cartão permanece ativo após o pagamento?
+- [ ] **Notificações**: O criador recebe um e-mail quando o destinatário finaliza o play?
+

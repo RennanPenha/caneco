@@ -1,38 +1,54 @@
-# Minigame 02 — Find the NO (Encontre o NÃO)
+# Minigame 02 — Find the NO
 
 ## 1. Visão Geral
-Um desafio de percepção visual onde o jogador deve encontrar a única opção "Não" em um mar de opções "Sim".
+Desafio de busca visual. Um campo repleto de botões "Sim" com apenas um "Não" oculto.
 
 ## 2. Propósito & Fantasia
-- **Propósito**: Reforçar que o "Sim" é a norma e o "Não" é uma anomalia difícil de encontrar.
-- **Fantasia**: "Onde está o Waldo?", mas com botões.
+- **Propósito**: Demonstrar que o "Não" é uma anomalia camuflada entre o consenso do "Sim".
+- **Fantasia**: Visual search (Onde está o Waldo?).
 
 ## 3. Lógica de Assimetria
-- **SIM**: Botões verdes brilhantes, grandes e em grande quantidade (decoy).
-- **NÃO**: Um único botão vermelho, pequeno ou camuflado (ex: tom de cinza ou escondido atrás de um "Sim").
+- **SIM (Fácil)**: Presente em toda parte, cores vibrantes, fácil de clicar.
+- **NÃO (Difícil)**: Único, pequeno, camuflado ou com visibilidade reduzida.
 
-## 4. Regras e Inputs
-- **Input**: Clique/Touch.
-- **Regra Principal**: O jogador deve encontrar o botão "Não" entre 20 botões "Sim" que se movem levemente ou piscam.
-- **Penalidade**: Se clicar em um "Sim", o minigame termina com vitória para o "Sim".
+## 4. Regra Principal
+O jogador deve localizar e clicar no botão NÃO específico no meio de dezenas de botões SIM.
 
-## 5. Fluxo da Rodada
-1. O cartão é preenchido com uma grade ou nuvem de botões.
-2. A maioria diz "Sim". Um único diz "Não" em fonte menor ou cor menos saturada.
-3. Os botões flutuam levemente para dificultar o foco.
+## 5. Inputs do Jogador
+- Mouse (Click)
+- Touch (Tap)
 
-## 6. Condições de Vitória/Falha
-- **Vitória (Win)**: Clicar no "Não" (Leva ao próximo minigame registrando interesse no NÃO).
-- **Falha (Loss)**: Clicar em qualquer "Sim" (Encerra a rodada registrando SIM).
+## 6. Fluxo da Rodada
+1. O card é preenchido com uma nuvem ou grid de botões SIM.
+2. Os botões oscilam ou piscam para criar ruído visual.
+3. O jogador busca o NÃO.
 
-## 7. Comportamentos
-- **Padrão SIM**: Botões verdes que pulsam (scale pulse).
-- **Padrão NÃO**: Botão vermelho estático e pequeno.
+## 7. Condição de Vitória (Next Slide)
+- Clicar no botão NÃO.
 
-## 8. Feedback & UI
-- **Visual**: Ao clicar no "Sim" errado, todos os outros botões desaparecem sobrando apenas o "Sim" clicado.
-- **UI**: Grade Responsiva (Mobile: 3x4 / Desktop: 5x4).
+## 8. Condição de Falha
+- Clicar em qualquer botão SIM (Gera vitória forçada do SIM).
 
-## 9. Edge Cases & Pendências
-- **Edge Case**: O botão "Não" ficar embaixo de um "Sim" e ser impossível de clicar. (Solução: Implementar Raycasting ou garantir Z-index/Posicionamento sem sobreposição total).
-- **Pending Decision**: O "Não" deve se mover ou ficar parado? (`Decidido: Parado para ser um desafio de busca, não de reflexo`).
+## 9. Comportamentos
+- **SIM**: Botões decoy que, se clicados, encerram a rodada como SIM.
+- **NÃO**: Botão único que avança a rodada como NÃO.
+
+## 10. Feedback Visual e Sonoro
+- **Visual**: Splash de cor verde no clique errado; foco dramático no clique certo.
+- **Sonoro**: `pending decision`.
+
+## 11. Elementos de UI
+- Grade/Nuvem de botões.
+- Progress bar discreta (opcional).
+
+## 12. Edge Cases
+- O NÃO nascer embaixo de um SIM.
+- Escala de botões muito pequena para mobile/touch.
+
+## 13. Dependências Técnicas
+- Algoritmo de spawn sem sobreposição absoluta.
+
+## 14. Pontos Pendentes (Pending Decision)
+- [ ] O NÃO deve ser visualmente idêntico ao SIM (ex: só o texto muda) ou ter cor diferente?
+- [ ] O campo de botões se move ou é estático?
+

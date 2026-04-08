@@ -17,9 +17,9 @@ Proporcionar uma experiência lúdica, provocativa e inesquecível que termine n
 4. Se o destinatário persistir no NÃO, os minigames ficam visualmente mais "intensos" (cores mais vibrantes, maior dificuldade).
 
 ### ETAPA C: O Desfecho (Final Answer)
-- Após o 5º minigame, o sistema calcula o "Answer Score".
-- Se o usuário chegou ao final do Narrow Path no NÃO → Resultado = NÃO.
-- Se o usuário desistiu ou escolheu SIM em qualquer etapa → Resultado = SIM.
+- Após o 5º minigame, o sistema calcula o resultado final.
+- `pending decision`: Qual a fórmula exata do "Answer Score"? A vitória em um único minigame define tudo, ou é uma média ponderada?
+- O link para a tela final de resultado é gerado.
 
 ### ETAPA D: A Celebração/Revelação
 1. Uma tela final aparece cobrindo o cartão.
