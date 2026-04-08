@@ -25,6 +25,11 @@ To prevent re-reading the entire project context repeatedly, follow these routin
 | Checkout / Payments | `docs/10_checkout_architecture.md` |
 | Data / Entities | `docs/11_data_model.md` |
 | Tracking / Events | `docs/12_tracking_and_analytics.md` |
+| Technical Stack / Integrations | `docs/13_technical_architecture.md` |
+| Folder Map / File Ops | `docs/14_project_structure.md` |
+| Frontend Components / Routes | `docs/15_frontend_architecture.md` |
+| Minigame Plugin / Runtime | `docs/16_minigame_runtime_architecture.md` |
+| API / Shopify / Giphy | `docs/17_external_integrations.md` |
 
 ---
 
