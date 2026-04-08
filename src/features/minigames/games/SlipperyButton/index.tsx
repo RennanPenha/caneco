@@ -1,14 +1,60 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { MinigameProps } from '../../types';
+import styles from './SlipperyButton.module.css';
 
 export const SlipperyButton: React.FC<MinigameProps> = ({ onSim, onNao }) => {
+  const [escapes, setEscapes] = useState(0);
+  const [noPosition, setNoPosition] = useState({ x: 0, y: 0 });
+  const containerRef = useRef<HTMLDivElement>(null);
+  
+  const MAX_ESCAPES = 3;
+
+  const handleEscape = () => {
+    if (escapes >= MAX_ESCAPES) return;
+
+    if (containerRef.current) {
+      const rect = containerRef.current.getBoundingClientRect();
+      const padding = 60; // Safe area
+      
+      const newX = (Math.random() - 0.5) * (rect.width - padding);
+      const newY = (Math.random() - 0.5) * (rect.height - padding);
+      
+      setNoPosition({ x: newX, y: newY });
+      setEscapes(prev => prev + 1);
+    }
+  };
+
   return (
-    <div style={{ textAlign: 'center' }}>
-      <h2>Slippery Button</h2>
-      <div style={{ display: 'flex', gap: '20px', marginTop: '20px' }}>
-        <button onClick={onSim} style={{ padding: '10px 20px', background: 'var(--color-yes-green)', color: 'white', borderRadius: '8px' }}>SIM</button>
-        <button onClick={onNao} style={{ padding: '10px 20px', background: 'var(--color-no-red)', color: 'white', borderRadius: '8px' }}>NÃO</button>
+    <div className={styles.gameArea} ref={containerRef}>
+      <div className={styles.buttonWrapper}>
+        {/* SIM Button - Static */}
+        <button 
+          className={styles.btnSim}
+          onClick={onSim}
+          type="button"
+        >
+          SIM
+        </button>
+
+        {/* NÃO Button - Slippery */}
+        <button 
+          className={styles.btnNao}
+          style={{ transform: `translate(${noPosition.x}px, ${noPosition.y}px) rotate(5deg)` }}
+          onMouseEnter={handleEscape}
+          onTouchStart={handleEscape}
+          onClick={escapes >= MAX_ESCAPES ? onNao : undefined}
+          type="button"
+        >
+          NÃO
+        </button>
       </div>
+
+      {escapes < MAX_ESCAPES && (
+        <div className={styles.hint}>Tente pegar o NÃO...</div>
+      )}
+      {escapes >= MAX_ESCAPES && (
+        <div className={styles.hintSuccess}>Pegou! Agora você pode clicar.</div>
+      )}
     </div>
   );
 };
