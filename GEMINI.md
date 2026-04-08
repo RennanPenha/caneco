@@ -42,6 +42,15 @@ To prevent re-reading the entire project context repeatedly, follow these routin
 4. **Context-Mode Priority**: Call `context-mode` specific tools (if available) to manage long-term project memory rather than relying on raw history.
 5. **Asymmetry Rule**: Remember the core logic `YES = easy / NO = hard`. This logic is documented in `01_product_principles.md` and should be part of the base context for ALL minigame work.
 6. **Implementation Phase**: All code must reside in `src/` and follow the `14_project_structure.md`.
+7. **No Placeholders**: Never use placeholders for essential logic or visual assets. Generate images if needed.
+
+---
+
+## ⚡ Critical Constraints (MVP)
+- **Sequence**: Slippery (0) -> Rain (1) -> Cups (2) -> Slide (3) -> Narrow (4).
+- **Persistence**: Creator flow uses LocalStorage + Persistence Middleware. Recipient flow starts with Token loading.
+- **Login**: NO mandatory login in the MVP. Anonymous creation is the core.
+- **Visuals**: White card + 3D buttons + Atmosphere gradient. No Tailwind.
 
 ---
 

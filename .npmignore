@@ -1,19 +1,12 @@
-# Do not publish source code or documentation to npm if this were a package
-docs/
-.git/
+# Ignore source and docs for npm package (if applicable)
+/src
+/docs
+/tests
 .gitignore
 .npmignore
 .geminiignore
 GEMINI.md
-*.md
-.vscode/
-.idea/
-node_modules/
-dist/
-build/
-.next/
-src/
-public/
-package-lock.json
-yarn.lock
-pnpm-lock.yaml
+README.md
+vite.config.ts
+tsconfig.json
+tsconfig.node.json
