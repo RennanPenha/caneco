@@ -1,0 +1,19 @@
+# Do not publish source code or documentation to npm if this were a package
+docs/
+.git/
+.gitignore
+.npmignore
+.geminiignore
+GEMINI.md
+*.md
+.vscode/
+.idea/
+node_modules/
+dist/
+build/
+.next/
+src/
+public/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml

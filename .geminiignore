@@ -1,0 +1,35 @@
+# Ignore directories that clog up context
+node_modules/
+.git/
+dist/
+build/
+.next/
+out/
+.vercel/
+
+# Ignore binary/media files (AI can't read them easily)
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.svg
+*.ico
+*.pdf
+*.zip
+*.tar
+*.gz
+
+# Ignore logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Ignore temporary files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Ignore deep skill data unless explicitly requested
+docs/.agent/skills/ui-ux-pro-max/data/
