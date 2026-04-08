@@ -31,8 +31,10 @@
   background: #eee;
 }
 
-.dotWin { background: var(--color-yes-green); }
-.dotFail { background: var(--color-no-red); }
+.dotFilled { 
+  background: var(--color-yes-green); 
+  box-shadow: 0 0 5px var(--color-yes-green);
+}
 
 .table {
   position: relative;

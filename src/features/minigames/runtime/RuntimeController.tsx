@@ -19,9 +19,9 @@ export const RuntimeController: React.FC<RuntimeControllerProps> = ({ step, onRe
     case 0:
       return <SlipperyButton onSim={handleSim} onNao={handleNao} />;
     case 1:
-      return <FindTheNo onSim={handleSim} onNao={handleNao} />;
-    case 2:
       return <RainOfYesNo onSim={handleSim} onNao={handleNao} />;
+    case 2:
+      return <FindTheNo onSim={handleSim} onNao={handleNao} />;
     case 3:
       return <SlidePuzzle onSim={handleSim} onNao={handleNao} />;
     case 4:

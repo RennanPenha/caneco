@@ -54,6 +54,7 @@ To prevent re-reading the entire project context repeatedly, follow these routin
 ---
 
 ## Status
-- **Phase**: QA and Validation (Minigames implemented)
+- **Phase**: QA and Validation (3/5 Minigames implemented)
 - **Stack**: React, Vite, TS, Zustand, Supabase, CSS Modules.
+- **Sequence**: Slippery (0) -> Rain (1) -> Cups (2).
 
