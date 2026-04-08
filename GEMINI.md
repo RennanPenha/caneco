@@ -40,6 +40,7 @@ To prevent re-reading the entire project context repeatedly, follow these routin
 3. **No Redundant Summaries**: Do not summarize documentation unless explicitly asked. The documentation is the source of truth; link to it instead.
 4. **Context-Mode Priority**: Call `context-mode` specific tools (if available) to manage long-term project memory rather than relying on raw history.
 5. **Asymmetry Rule**: Remember the core logic `YES = easy / NO = hard`. This logic is documented in `01_product_principles.md` and should be part of the base context for ALL minigame work.
+6. **Implementation Phase**: All code must reside in `src/` and follow the `14_project_structure.md`.
 
 ---
 
@@ -47,8 +48,11 @@ To prevent re-reading the entire project context repeatedly, follow these routin
 - ❌ **Don't** re-read all 12 files in every turn.
 - ❌ **Don't** guess mechanics; they are documented in `/docs/07_minigames/`.
 - ❌ **Don't** generate large chunks of boilerplate if `context-mode` can reference existing patterns.
+- ❌ **Don't** use Tailwind CSS.
 
 ---
 
 ## Status
-This file is the **Operational Meta-Instruction** for Gemini. Follow these rules to keep the conversation efficient.
+- **Phase**: Foundation (Frontend Scaffolded)
+- **Stack**: React, Vite, TS, Zustand, Supabase, CSS Modules.
+
