@@ -24,6 +24,7 @@ To prevent re-reading the entire project context repeatedly, follow these routin
 | Recipient Journey | `docs/09_recipient_flow.md` |
 | Checkout / Payments | `docs/10_checkout_architecture.md` |
 | Data / Entities | `docs/11_data_model.md` |
+| QA / Validation | `brain/6ea21651-93d3-4b84-9893-e9fd21c22b36/qa_manual_script.md` |
 | Tracking / Events | `docs/12_tracking_and_analytics.md` |
 | Technical Stack / Integrations | `docs/13_technical_architecture.md` |
 | Folder Map / File Ops | `docs/14_project_structure.md` |
@@ -53,6 +54,6 @@ To prevent re-reading the entire project context repeatedly, follow these routin
 ---
 
 ## Status
-- **Phase**: Foundation (Frontend Scaffolded)
+- **Phase**: QA and Validation (Minigames implemented)
 - **Stack**: React, Vite, TS, Zustand, Supabase, CSS Modules.
 
