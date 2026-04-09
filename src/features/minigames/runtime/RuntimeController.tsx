@@ -4,7 +4,7 @@ import { SlipperyButton } from '../games/SlipperyButton';
 import { FindTheNo } from '../games/FindTheNo';
 import { RainOfYesNo } from '../games/RainOfYesNo';
 import { SlidePuzzle } from '../games/SlidePuzzle';
-import { NarrowPath } from '../games/NarrowPath';
+import { DecisionBreath } from '../games/DecisionBreath';
 
 interface RuntimeControllerProps {
   step: number;
@@ -26,7 +26,7 @@ export const RuntimeController: React.FC<RuntimeControllerProps> = ({ step, onRe
     case 3:
       return <SlidePuzzle onSim={handleSim} onNao={handleNao} />;
     case 4:
-      return <NarrowPath onSim={handleSim} onNao={handleNao} onLifeChange={onLifeChange} />;
+      return <DecisionBreath onSim={handleSim} onNao={handleNao} />;
     default:
       return <div>Fim do desafio.</div>;
   }

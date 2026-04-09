@@ -1,112 +1,174 @@
 .container {
   width: 100%;
   height: 100%;
+  display: flex;
+  flex-direction: column;
   position: relative;
+  background: white;
+  border-radius: 36px;
   overflow: hidden;
-  background: rgba(0,0,0,0.02);
-  border-radius: 20px;
-  touch-action: none;
+  user-select: none;
+}
+
+.header {
+  height: 60px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 40px;
+  position: absolute;
+  top: 0; left: 0;
+  z-index: 10;
+}
+
+.lives {
+  display: flex;
+  gap: 12px;
+}
+
+.heart {
+  font-size: 32px;
+  transition: opacity 0.3s;
+}
+
+.heartEmpty {
+  opacity: 0.1;
+  filter: grayscale(1);
+}
+
+.stage {
+  flex: 1;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
 }
 
 .svg {
   width: 100%;
   height: 100%;
-  pointer-events: none;
+  display: block;
 }
 
-.trackBase {
+/* Premium Track Styling */
+.trackSim {
   fill: none;
-  stroke: rgba(0,0,0,0.05);
+  stroke: #78E45D;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.trackSim {
-  stroke: rgba(60, 208, 112, 0.1);
+  opacity: 0.85;
+  filter: drop-shadow(0 2px 4px rgba(120, 228, 93, 0.2));
 }
 
 .trackNao {
-  stroke: rgba(255, 77, 77, 0.1);
+  fill: none;
+  stroke: #FF6B6B;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.85;
+  filter: drop-shadow(0 2px 4px rgba(255, 107, 107, 0.2));
 }
 
-.label {
-  font-size: 6px;
-  font-weight: 800;
-  text-anchor: middle;
-  fill: var(--color-steel-blue);
+/* Hub/Start Area */
+.hubRect {
+  fill: #F0F2F9;
+  stroke: rgba(0,0,0,0.05);
+  stroke-width: 0.5;
+}
+
+.startDot {
+  fill: #4B63C8;
   opacity: 0.3;
 }
 
-.indicator {
-  position: absolute;
-  width: 24px;
-  height: 24px;
-  background: white;
-  border: 4px solid var(--color-steel-blue);
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 10;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-  pointer-events: none;
+/* Markers (Reduced & Integrated) */
+.markerSim {
+  fill: #78E45D;
+  filter: drop-shadow(0 4px 10px rgba(120, 228, 93, 0.4));
 }
 
-.popupOverlay {
+.markerNao {
+  fill: #FF6B6B;
+  filter: drop-shadow(0 4px 10px rgba(255, 107, 107, 0.4));
+}
+
+.markerText {
+  fill: white;
+  font-weight: 950;
+  font-size: 3.2px;
+  text-anchor: middle;
+}
+
+/* Redesigned Blue Cursor */
+.cursor {
   position: absolute;
-  top: 0;
-  left: 0;
+  width: 20px;
+  height: 20px;
+  background: #4B63C8;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 20;
+  box-shadow: 
+    0 4px 10px rgba(75, 99, 200, 0.4),
+    inset 0 2px 4px rgba(255,255,255,0.3);
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cursorDragging {
+  transform: translate(-50%, -50%) scale(1.1);
+  box-shadow: 0 6px 15px rgba(75, 99, 200, 0.5);
+}
+
+/* Footer & Tips */
+.footer {
+  height: 60px;
   width: 100%;
-  height: 100%;
-  background: rgba(0,0,0,0.6);
-  backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: #6678B2;
+  background: #FDFDFF;
+  border-top: 1px solid rgba(0,0,0,0.02);
+}
+
+.highlight {
+  color: #4B63C8;
+  font-weight: 800;
+  margin: 0 4px;
+}
+
+/* Fail Overlay */
+.overlay {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
   z-index: 100;
-  padding: 20px;
-  animation: fadeIn 0.3s ease;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-.popup {
-  background: white;
-  border-radius: 24px;
-  padding: 32px;
-  text-align: center;
-  width: 100%;
-  max-width: 320px;
-  box-shadow: 0 20px 50px rgba(0,0,0,0.3);
-}
-
-.popup h3 {
-  margin-bottom: 12px;
-  color: var(--color-no-red);
-  font-weight: 900;
-}
-
-.popup p {
-  font-size: 0.9rem;
-  color: #666;
-  margin-bottom: 24px;
-}
-
-.popupButtons {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 20px;
+}
+
+.overlayButtons {
+  display: flex;
+  gap: 16px;
 }
 
 .btnSim, .btnNao {
-  padding: 16px;
-  border-radius: 12px;
+  padding: 12px 30px;
+  border-radius: 50px;
+  border: none;
   font-weight: 800;
-  color: white;
+  cursor: pointer;
+  transition: all 0.2s;
 }
 
-.btnSim { background: #ccc; color: #666; }
-.btnNao { background: var(--color-yes-green); box-shadow: 0 4px 0 var(--color-yes-green-shadow); }
-
-.btnNao:active { transform: translateY(2px); box-shadow: none; }
+.btnSim { background: #78E45D; color: white; }
+.btnNao { background: #FF6B6B; color: white; }
+.btnSim:hover, .btnNao:hover { transform: translateY(-2px); filter: brightness(1.05); }

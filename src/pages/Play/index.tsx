@@ -73,7 +73,7 @@ function getMinigameName(step: number) {
     '02. Chuva de respostas',
     '03. Jogo dos copos',
     '04. Quebra-cabeça',
-    '05. Caminho estreito'
+    '05. Defesa do centro'
   ];
   return names[step] || 'Desafio Caneco';
 }

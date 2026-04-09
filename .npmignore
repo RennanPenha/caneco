@@ -1,12 +1,21 @@
-# Ignore source and docs for npm package (if applicable)
-/src
-/docs
-/tests
-.gitignore
-.npmignore
+# Don't publish source or config to npm
+src
+docs
+brain
+.gemini
 .geminiignore
 GEMINI.md
 README.md
 vite.config.ts
 tsconfig.json
 tsconfig.node.json
+.eslintrc.cjs
+.gitignore
+.npmignore
+assets
+public
+node_modules
+dist
+package-lock.json
+yarn.lock
+pnpm-lock.yaml

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { MinigameProps } from '../../types';
 import styles from './NarrowPath.module.css';
 
@@ -7,155 +7,200 @@ interface Point {
   y: number;
 }
 
-export const NarrowPath: React.FC<MinigameProps & { onLifeChange?: (lives: number) => void }> = ({ 
-  onSim, 
-  onNao,
-  onLifeChange 
-}) => {
+const distToSegment = (p: Point, v: Point, w: Point) => {
+  const l2 = Math.pow(v.x - w.x, 2) + Math.pow(v.y - w.y, 2);
+  if (l2 === 0) return Math.sqrt(Math.pow(p.x - v.x, 2) + Math.pow(p.y - v.y, 2));
+  let t = ((p.x - v.x) * (w.x - v.x) + (p.y - v.y) * (w.y - v.y)) / l2;
+  t = Math.max(0, Math.min(1, t));
+  return Math.sqrt(
+    Math.pow(p.x - (v.x + t * (w.x - v.x)), 2) + Math.pow(p.y - (v.y + t * (w.y - v.y)), 2)
+  );
+};
+
+export const NarrowPath: React.FC<MinigameProps> = ({ onSim, onNao }) => {
   const [lives, setLives] = useState(3);
-  const [isGameOver, setIsGameOver] = useState(false);
-  const [activeTrack, setActiveTrack] = useState<'SIM' | 'NÃO' | null>(null);
-  const [indicatorPos, setIndicatorPos] = useState<Point>({ x: 50, y: 90 });
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  // SVG Path Data
-  const simPath = "M 30 90 L 30 10"; // Simple straight line
+  const [gameState, setGameState] = useState<'playing' | 'failed' | 'success'>('playing');
+  const [indicatorPos, setIndicatorPos] = useState<Point>({ x: 50, y: 88 });
+  const [isDragging, setIsDragging] = useState(false);
   
-  // Track Widths
-  const SIM_WIDTH = 40;
-  const NAO_WIDTH = 12;
+  const containerRef = useRef<HTMLDivElement>(null);
+  const isTransitioningRef = useRef(false);
 
-  // Unified Geometry for NO track
-  const getNoTrackX = (y: number) => {
-    // 70 is base X, + sin wave
-    // We want it to be sinuous
-    return 70 + (Math.sin(y / 10) * 8);
+  // Constants (Percentage 0-100)
+  const START_HUB: Point = { x: 50, y: 88 };
+  
+  // 1A. YES PATH: Refined elegance, reduced width
+  const SIM_PATH: Point[] = [
+    { x: 50, y: 88 },
+    { x: 50, y: 82 },
+    { x: 12, y: 82 },
+    { x: 12, y: 22 }
+  ];
+
+  // 1B. NO PATH: Sophisticated technical labyrinth
+  const NAO_PATH: Point[] = [
+    { x: 50, y: 88 },
+    { x: 54, y: 88 },
+    { x: 54, y: 94 },
+    { x: 92, y: 94 },
+    { x: 92, y: 78 },
+    { x: 74, y: 78 },
+    { x: 74, y: 70 },
+    { x: 88, y: 70 },
+    { x: 88, y: 55 },
+    { x: 94, y: 55 },
+    { x: 94, y: 44 },
+    { x: 82, y: 44 },
+    { x: 82, y: 34 },
+    { x: 92, y: 34 },
+    { x: 92, y: 15 },
+    { x: 78, y: 15 },
+    { x: 78, y: 24 },
+    { x: 84, y: 24 },
+    { x: 84, y: 32 },
+    { x: 72, y: 32 },
+    { x: 72, y: 20 },
+    { x: 60, y: 20 },
+    { x: 60, y: 28 },
+    { x: 68, y: 28 },
+    { x: 68, y: 42 },
+    { x: 55, y: 42 },
+    { x: 55, y: 34 },
+    { x: 45, y: 34 },
+    { x: 45, y: 48 },
+    { x: 38, y: 48 },
+    { x: 38, y: 62 },
+    { x: 52, y: 62 },
+    { x: 52, y: 56 },
+    { x: 44, y: 56 },
+    { x: 44, y: 20 },
+    { x: 55, y: 20 } // Target NO
+  ];
+
+  // 1C. Refined Widths (Reduced for elegance)
+  const SIM_WIDTH = 6.8; 
+  const NAO_WIDTH = 2.8;
+
+  const pointsToPath = (points: Point[]) => {
+    return points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
   };
 
-  const generateNaoPath = () => {
-    let d = "M 70 90";
-    for (let y = 89; y >= 10; y -= 2) {
-      d += ` L ${getNoTrackX(y)} ${y}`;
+  const checkOnPath = (p: Point) => {
+    // Check SIM
+    for (let i = 0; i < SIM_PATH.length - 1; i++) {
+        if (distToSegment(p, SIM_PATH[i], SIM_PATH[i+1]) < (SIM_WIDTH / 2) + 0.1) return true;
     }
-    return d;
-  };
-
-  const naoPath = generateNaoPath();
-
-  useEffect(() => {
-    if (onLifeChange) onLifeChange(lives);
-  }, [lives, onLifeChange]);
-
-  const isHittingRef = useRef(false);
-
-  const checkCollision = (point: Point, track: 'SIM' | 'NÃO') => {
-    if (track === 'SIM') {
-      const dist = Math.abs(point.x - 30);
-      return dist > (SIM_WIDTH / 2);
-    } else {
-      const curveX = getNoTrackX(point.y);
-      const dist = Math.abs(point.x - curveX);
-      return dist > (NAO_WIDTH / 2);
+    // Check NO
+    for (let i = 0; i < NAO_PATH.length - 1; i++) {
+        if (distToSegment(p, NAO_PATH[i], NAO_PATH[i+1]) < (NAO_WIDTH / 2) + 0.1) return true;
     }
+    // Start T-Junction Area (Centralized and clean)
+    const distFromStart = Math.sqrt(Math.pow(p.x - START_HUB.x, 2) + Math.pow(p.y - START_HUB.y, 2));
+    if (distFromStart < 5) return true;
+
+    return false;
   };
 
-  const handleMove = (clientX: number, clientY: number) => {
-    if (isGameOver || !containerRef.current || isHittingRef.current) return;
+  const handleMove = useCallback((clientX: number, clientY: number) => {
+    if (gameState !== 'playing' || !isDragging || isTransitioningRef.current) return;
+    if (!containerRef.current) return;
 
     const rect = containerRef.current.getBoundingClientRect();
     const x = ((clientX - rect.left) / rect.width) * 100;
     const y = ((clientY - rect.top) / rect.height) * 100;
-    const newPos = { x, y };
+    const p = { x, y };
 
-    if (!activeTrack && y < 85) {
-      if (x < 50) setActiveTrack('SIM');
-      else setActiveTrack('NÃO');
+    if (!checkOnPath(p)) {
+      handleHit();
+      return;
     }
 
-    if (activeTrack) {
-      if (checkCollision(newPos, activeTrack)) {
-        handleHit();
-      } else {
-        setIndicatorPos(newPos);
-        if (newPos.y < 12) {
-          if (activeTrack === 'SIM') onSim();
-          else onNao();
-        }
+    setIndicatorPos(p);
+
+    // Win Check (Integrated zones)
+    if (y < 28 && y > 15) {
+      if (x < 18) {
+        setGameState('success');
+        setTimeout(() => onSim(), 800);
+      } else if (x > 50 && x < 60) {
+        setGameState('success');
+        setTimeout(() => onNao(), 800);
       }
     }
-  };
+  }, [gameState, isDragging, onSim, onNao]);
 
   const handleHit = () => {
-    if (isHittingRef.current) return;
-    isHittingRef.current = true;
+    setIsDragging(false);
+    isTransitioningRef.current = true;
+    const newLives = lives - 1;
+    setLives(newLives);
 
-    if (lives > 1) {
-      setLives(prev => prev - 1);
-      setIndicatorPos({ x: activeTrack === 'SIM' ? 30 : getNoTrackX(90), y: 90 });
-      
-      // Invulnerability / Cooldown
-      setTimeout(() => {
-        isHittingRef.current = false;
-      }, 500);
+    if (newLives <= 0) {
+      setGameState('failed');
     } else {
-      setLives(0);
-      setIsGameOver(true);
-      isHittingRef.current = false;
+      setTimeout(() => {
+        setIndicatorPos(START_HUB);
+        isTransitioningRef.current = false;
+      }, 400);
     }
   };
 
   return (
-    <div 
-      className={styles.container} 
-      ref={containerRef}
-      onMouseMove={(e) => handleMove(e.clientX, e.clientY)}
-      onTouchMove={(e) => handleMove(e.touches[0].clientX, e.touches[0].clientY)}
-    >
-      <svg className={styles.svg} viewBox="0 0 100 100">
-        {/* Track SIM */}
-        <path 
-          d={simPath} 
-          className={`${styles.trackBase} ${styles.trackSim}`} 
-          strokeWidth={SIM_WIDTH} 
-        />
-        <text x="30" y="95" className={styles.label}>SIM</text>
-        
-        {/* Track NÃO */}
-        <path 
-          d={naoPath} 
-          className={`${styles.trackBase} ${styles.trackNao}`} 
-          strokeWidth={NAO_WIDTH} 
-        />
-        <text x="70" y="95" className={styles.label}>NÃO</text>
-
-        {/* Start/Finish lines */}
-        <line x1="10" y1="10" x2="90" y2="10" stroke="rgba(0,0,0,0.1)" strokeDasharray="2" />
-      </svg>
+    <div className={styles.container}>
+      <div className={styles.header}>
+        <div className={styles.lives}>
+          {[1, 2, 3].map(i => (
+            <div key={i} className={`${styles.heart} ${i > lives ? styles.heartEmpty : ''}`}>❤️</div>
+          ))}
+        </div>
+      </div>
 
       <div 
-        className={styles.indicator} 
-        style={{ left: `${indicatorPos.x}%`, top: `${indicatorPos.y}%` }}
-      />
+        className={styles.stage} 
+        ref={containerRef}
+        onMouseMove={(e) => handleMove(e.clientX, e.clientY)}
+        onMouseDown={() => gameState === 'playing' && setIsDragging(true)}
+        onMouseUp={() => setIsDragging(false)}
+        onTouchMove={(e) => handleMove(e.touches[0].clientX, e.touches[0].clientY)}
+        onTouchStart={() => gameState === 'playing' && setIsDragging(true)}
+        onTouchEnd={() => setIsDragging(false)}
+      >
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className={styles.svg}>
+          {/* Paths with Premium Finish (Simulated via SVG filters/opacity) */}
+          <path d={pointsToPath(SIM_PATH)} className={styles.trackSim} style={{ strokeWidth: SIM_WIDTH }} />
+          <path d={pointsToPath(NAO_PATH)} className={styles.trackNao} style={{ strokeWidth: NAO_WIDTH }} />
 
-      {isGameOver && (
-        <div className={styles.popupOverlay}>
-          <div className={styles.popup}>
-            <h3>Desafio Final!</h3>
-            <p>Você perdeu as 3 vidas. Deseja aceitar o SIM ou insistir no desafio?</p>
-            <div className={styles.popupButtons}>
-              <button 
-                className={styles.btnSim} 
-                onClick={onSim}
-              >
-                Aceitar SIM
-              </button>
-              <button 
-                className={styles.btnNao} 
-                onClick={onNao}
-              >
-                Insistir no NÃO
-              </button>
-            </div>
+          {/* Markers (Reduced and integrated) */}
+          <g className={styles.destContainer}>
+            <circle cx="12" cy="22" r="6" className={styles.markerSim} />
+            <text x="12" y="23.5" className={styles.markerText}>YES</text>
+            
+            <circle cx="55" cy="20" r="6" className={styles.markerNao} />
+            <text x="55" y="21.5" className={styles.markerText}>NO</text>
+          </g>
+
+          {/* Start Hub Detail */}
+          <rect x="47" y="86" width="6" height="6" rx="2" className={styles.hubRect} />
+          <circle cx="50" cy="88" r="1.5" className={styles.startDot} />
+        </svg>
+
+        <div 
+          className={`${styles.cursor} ${isDragging ? styles.cursorDragging : ''}`}
+          style={{ left: `${indicatorPos.x}%`, top: `${indicatorPos.y}%` }}
+        />
+      </div>
+
+      <div className={styles.footer}>
+        Dica: Arraste a <span className={styles.highlight}>bolinha azul</span> até a resposta desejada
+      </div>
+
+      {gameState === 'failed' && (
+        <div className={styles.overlay}>
+          <h3>Desafiador demais?</h3>
+          <p>Você perdeu as vidas no labirinto.</p>
+          <div className={styles.overlayButtons}>
+            <button onClick={onSim} className={styles.btnSim}>Ir para SIM</button>
+            <button onClick={onNao} className={styles.btnNao}>Tentar de novo</button>
           </div>
         </div>
       )}
