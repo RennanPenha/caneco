@@ -5,7 +5,6 @@
   overflow: hidden;
   background: rgba(0, 0, 0, 0.02);
   border-radius: 20px;
-  cursor: none;
   touch-action: none;
 }
 
@@ -78,13 +77,14 @@
 
 .item {
   position: absolute;
-  padding: 4px 10px;
-  border-radius: 6px;
+  padding: 8px 18px; /* Greatly increased from 4px 10px */
+  border-radius: 10px;
   font-weight: 900;
-  font-size: 0.8rem;
+  font-size: 1.3rem; /* Increased from 0.8rem */
   color: white;
   transform: translateX(-50%);
   user-select: none;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
 }
 
 .itemSim { background: var(--color-no-red); }
@@ -92,17 +92,19 @@
 
 .catcher {
   position: absolute;
-  bottom: 20px;
-  width: 60px;
-  height: 15px;
+  bottom: 25px;
+  width: 90px;
+  height: 20px;
   transform: translateX(-50%);
+  /* Using JS for lerp instead of CSS transition for maximum fluidity */
 }
 
 .bucket {
   width: 100%;
   height: 100%;
   background: var(--color-steel-blue);
-  border-bottom-left-radius: 10px;
-  border-bottom-right-radius: 10px;
-  border-top: 4px solid var(--color-yes-green);
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+  border-top: 5px solid var(--color-yes-green);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
 }

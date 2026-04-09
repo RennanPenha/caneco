@@ -20,28 +20,22 @@ export default function Play() {
   const creatorConfig = useCreatorStore();
 
   useEffect(() => {
-    // Reset store on mount and unmount for safety
-    return () => reset();
-  }, [reset]);
-
-  useEffect(() => {
     // Reset lives when step changes
     setLives(undefined);
   }, [currentStep]);
 
   useEffect(() => {
-    // In a real scenario, we'd fetch from Supabase here using the token
-    if (!config) {
-      setConfig({
-        question: creatorConfig.question,
-        giphyId: creatorConfig.giphyId,
-        themeId: creatorConfig.themeId,
-        recipientName: creatorConfig.recipientName,
-      });
-    }
-  }, [token, config, setConfig, creatorConfig]);
+    // Always configure on mount — for dev/QA this uses creator defaults
+    setConfig({
+      question: creatorConfig.question || 'Bora liberar esse caneco?',
+      giphyId: creatorConfig.giphyId,
+      themeId: creatorConfig.themeId,
+      recipientName: creatorConfig.recipientName,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token]);
 
-  if (status === 'loading') return <div>Carregando...</div>;
+  if (status === 'loading' || !config) return <div>Carregando...</div>;
 
   if (status === 'decided_sim') return <SuccessView config={config!} />;
   if (status === 'decided_nao') return <LossView config={config!} />;

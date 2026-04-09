@@ -13,10 +13,10 @@ interface FallingItem {
 export const RainOfYesNo: React.FC<MinigameProps> = ({ onSim, onNao }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [items, setItems] = useState<FallingItem[]>([]);
-  const [renderTrigger, setRenderTrigger] = useState(0); // For forcing UI updates
+  const [, setRenderTrigger] = useState(0); 
   
-  // Refs for stable access in requestAnimationFrame loop
   const catcherPosRef = useRef(50);
+  const targetCatcherPosRef = useRef(50);
   const scoreRef = useRef(0);
   const errorsRef = useRef(0);
   const difficultyRef = useRef(1);
@@ -24,6 +24,7 @@ export const RainOfYesNo: React.FC<MinigameProps> = ({ onSim, onNao }) => {
   const lastSpawnTimeRef = useRef<number>(0);
   const requestRef = useRef<number>();
   const containerRef = useRef<HTMLDivElement>(null);
+  const isResolvedRef = useRef(false);
   
   const WIN_SCORE = 10;
   const MAX_ERRORS = 3;
@@ -31,28 +32,41 @@ export const RainOfYesNo: React.FC<MinigameProps> = ({ onSim, onNao }) => {
   const spawnItem = useCallback((currentTime: number) => {
     if (gameStartTimeRef.current === null) return;
     const gameTime = currentTime - gameStartTimeRef.current;
-    const difficulty = difficultyRef.current;
-
-    const spawnRate = Math.max(400, 1000 - (difficulty * 100));
+    const difficultyLevel = Math.floor(gameTime / 15000);
+    
+    // Frequency
+    const spawnRate = Math.max(300, 750 - (difficultyLevel * 80));
     
     if (currentTime - lastSpawnTimeRef.current > spawnRate) {
-      const noProbability = Math.max(0.3, 0.8 - (difficulty * 0.1));
-      const type = Math.random() < noProbability ? 'NÃO' : 'SIM';
+      const type = Math.random() < 0.6 ? 'NÃO' : 'SIM';
       
+      // Speed parameters:
+      // 1. baseSpeed (0.7): Very slow start for easy learning.
+      // 2. interval (15000ms): Time block for each level up.
+      // 3. multiplier (1.25): Steep 25% increase per level.
+      const difficultyLevel = Math.floor(gameTime / 15000);
+      const speedMultiplier = Math.pow(1.25, difficultyLevel);
+      const baseSpeed = 0.7; 
+
       const newItem: FallingItem = {
         id: Math.random(),
         type,
         x: Math.random() * 90 + 5,
         y: -10,
-        speed: 2 + (difficulty * 0.5)
+        speed: (baseSpeed * speedMultiplier) + (Math.random() * 0.3)
       };
       
-      setItems(prev => [...prev, newItem]);
+      setItems(prev => [...prev.slice(-25), newItem]);
       lastSpawnTimeRef.current = currentTime;
     }
   }, []);
 
   const updateItems = useCallback(() => {
+    // 1. Smoothly update catcher position (Lerp for fluidity)
+    const lerpFactor = 0.22;
+    catcherPosRef.current += (targetCatcherPosRef.current - catcherPosRef.current) * lerpFactor;
+
+    // 2. Update falling items
     setItems(prev => {
       const next: FallingItem[] = [];
       const currentCatcherPos = catcherPosRef.current;
@@ -60,37 +74,36 @@ export const RainOfYesNo: React.FC<MinigameProps> = ({ onSim, onNao }) => {
       for (const item of prev) {
         const nextY = item.y + item.speed;
         
-        if (nextY > 85 && nextY < 95) {
+        // Precise Collision Logic
+        // In the enlarged layout, 100 units represents 100% width.
+        // A 90px bucket on a ~1400px card is ~6.4 units wide.
+        // Radius is ~3.2 units.
+        if (nextY > 86 && nextY < 94) {
           const distance = Math.abs(item.x - currentCatcherPos);
-          if (distance < 12) {
-            if (item.type === 'NÃO') {
-              scoreRef.current += 1;
-            } else {
-              errorsRef.current += 1;
-            }
-            // Trigger check for game end in a safe place
+          if (distance < 6.5) { // Tighter collision for precision
+            if (item.type === 'NÃO') scoreRef.current += 1;
+            else errorsRef.current += 1;
             continue;
           }
         }
-
-        if (nextY < 110) {
-          next.push({ ...item, y: nextY });
-        }
+        if (nextY < 110) next.push({ ...item, y: nextY });
       }
-      
       return next;
     });
-    // Force a re-render to update HUD and catcher
     setRenderTrigger(prev => prev + 1);
   }, []);
 
   const checkEndOfGame = useCallback(() => {
+    if (isResolvedRef.current) return true;
+
     if (scoreRef.current >= WIN_SCORE) {
+      isResolvedRef.current = true;
       setIsPlaying(false);
       onNao();
       return true;
     } 
     if (errorsRef.current >= MAX_ERRORS) {
+      isResolvedRef.current = true;
       setIsPlaying(false);
       onSim();
       return true;
@@ -102,11 +115,8 @@ export const RainOfYesNo: React.FC<MinigameProps> = ({ onSim, onNao }) => {
     if (gameStartTimeRef.current === null) {
       gameStartTimeRef.current = currentTime;
     }
-
     const gameTime = currentTime - gameStartTimeRef.current;
-    
-    // Update difficulty based on gameTime (every 5 seconds)
-    difficultyRef.current = Math.min(Math.floor(gameTime / 5000) + 1, 10);
+    difficultyRef.current = Math.floor(gameTime / 15000) + 1;
 
     spawnItem(currentTime);
     updateItems();
@@ -118,6 +128,7 @@ export const RainOfYesNo: React.FC<MinigameProps> = ({ onSim, onNao }) => {
 
   useEffect(() => {
     if (isPlaying) {
+      isResolvedRef.current = false;
       requestRef.current = requestAnimationFrame(gameLoop);
     }
     return () => {
@@ -125,13 +136,11 @@ export const RainOfYesNo: React.FC<MinigameProps> = ({ onSim, onNao }) => {
     };
   }, [isPlaying, gameLoop]);
 
-  // Handle Input
   const handleMove = (clientX: number) => {
-    if (!containerRef.current) return;
+    if (!containerRef.current || !isPlaying) return;
     const rect = containerRef.current.getBoundingClientRect();
     const x = ((clientX - rect.left) / rect.width) * 100;
-    catcherPosRef.current = Math.max(0, Math.min(100, x));
-    setRenderTrigger(prev => prev + 1); // Update UI
+    targetCatcherPosRef.current = Math.max(0, Math.min(100, x));
   };
 
   const start = () => {
@@ -140,6 +149,9 @@ export const RainOfYesNo: React.FC<MinigameProps> = ({ onSim, onNao }) => {
     difficultyRef.current = 1;
     gameStartTimeRef.current = null;
     lastSpawnTimeRef.current = 0;
+    isResolvedRef.current = false;
+    catcherPosRef.current = 50;
+    targetCatcherPosRef.current = 50;
     setItems([]);
     setIsPlaying(true);
   };

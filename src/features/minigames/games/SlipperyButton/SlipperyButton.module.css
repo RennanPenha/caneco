@@ -4,22 +4,22 @@
 
 .gameArea {
   width: 100%;
-  height: 100%;
+  height: 300px;
+  min-height: 280px;
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
 }
 
 /* Instruction Text */
 .instructionText {
   position: absolute;
-  top: 6px;
+  top: 10px; /* Adjusted from 6px */
   width: 100%;
   text-align: center;
-  font-size: 18px;
+  font-size: 20px; /* Increased from 18px */
   font-weight: 500;
   color: rgba(70, 82, 120, 0.58);
   pointer-events: none;
@@ -29,16 +29,17 @@
 /* Button Wrapper */
 .buttonWrapper {
   display: flex;
-  gap: 34px;
   align-items: center;
   justify-content: center;
   position: relative;
+  width: 100%;
+  height: 100%;
 }
 
-/* ---- Shared Button Base ---- */
-.btnSim, .btnNao {
-  width: 180px;
-  height: 76px;
+/* ---- SIM Button (Static) ---- */
+.btnSim {
+  width: 190px;
+  height: 78px;
   border-radius: 22px;
   font-weight: 800;
   font-size: 28px;
@@ -48,12 +49,6 @@
   border: none;
   cursor: pointer;
   position: relative;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* ---- SIM Button ---- */
-.btnSim {
   background: linear-gradient(180deg, #8AF53E 0%, #52D63A 50%, #1FAF3D 100%);
   box-shadow: 
     0 6px 0 rgba(23, 122, 61, 0.9),
@@ -62,24 +57,19 @@
   transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 
-.btnSim:hover {
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: 
-    0 8px 0 rgba(23, 122, 61, 0.9),
-    0 16px 24px rgba(39, 122, 57, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
-}
-
-.btnSim:active {
-  transform: translateY(4px);
-  box-shadow: 
-    0 2px 0 rgba(23, 122, 61, 0.9),
-    0 4px 8px rgba(39, 122, 57, 0.15),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
-}
-
-/* ---- NÃO Button ---- */
+/* ---- NÃO Button (Slippery) ---- */
 .btnNao {
+  width: 170px;
+  height: 70px;
+  border-radius: 20px;
+  font-weight: 800;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: -0.4px;
+  color: #FFFFFF;
+  border: none;
+  cursor: pointer;
+  position: absolute; /* Essential for free movement & initial offset */
   background: linear-gradient(180deg, #FF7B4D 0%, #FF483D 50%, #D9262F 100%);
   box-shadow: 
     0 6px 0 rgba(177, 34, 48, 0.95),
@@ -89,6 +79,10 @@
   transition: transform 280ms cubic-bezier(0.18, 0.9, 0.24, 1.15), 
               box-shadow 280ms ease;
   cursor: crosshair;
+}
+
+.btnSim:hover {
+  transform: translateY(-2px) scale(1.02);
 }
 
 .btnNao:hover {

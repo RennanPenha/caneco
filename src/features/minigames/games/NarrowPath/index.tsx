@@ -46,6 +46,8 @@ export const NarrowPath: React.FC<MinigameProps & { onLifeChange?: (lives: numbe
     if (onLifeChange) onLifeChange(lives);
   }, [lives, onLifeChange]);
 
+  const isHittingRef = useRef(false);
+
   const checkCollision = (point: Point, track: 'SIM' | 'NÃO') => {
     if (track === 'SIM') {
       const dist = Math.abs(point.x - 30);
@@ -58,14 +60,13 @@ export const NarrowPath: React.FC<MinigameProps & { onLifeChange?: (lives: numbe
   };
 
   const handleMove = (clientX: number, clientY: number) => {
-    if (isGameOver || !containerRef.current) return;
+    if (isGameOver || !containerRef.current || isHittingRef.current) return;
 
     const rect = containerRef.current.getBoundingClientRect();
     const x = ((clientX - rect.left) / rect.width) * 100;
     const y = ((clientY - rect.top) / rect.height) * 100;
     const newPos = { x, y };
 
-    // Determine target track if not already
     if (!activeTrack && y < 85) {
       if (x < 50) setActiveTrack('SIM');
       else setActiveTrack('NÃO');
@@ -76,7 +77,6 @@ export const NarrowPath: React.FC<MinigameProps & { onLifeChange?: (lives: numbe
         handleHit();
       } else {
         setIndicatorPos(newPos);
-        // Check Completion
         if (newPos.y < 12) {
           if (activeTrack === 'SIM') onSim();
           else onNao();
@@ -86,13 +86,21 @@ export const NarrowPath: React.FC<MinigameProps & { onLifeChange?: (lives: numbe
   };
 
   const handleHit = () => {
+    if (isHittingRef.current) return;
+    isHittingRef.current = true;
+
     if (lives > 1) {
       setLives(prev => prev - 1);
-      // Reset position to bottom of current track
       setIndicatorPos({ x: activeTrack === 'SIM' ? 30 : getNoTrackX(90), y: 90 });
+      
+      // Invulnerability / Cooldown
+      setTimeout(() => {
+        isHittingRef.current = false;
+      }, 500);
     } else {
       setLives(0);
       setIsGameOver(true);
+      isHittingRef.current = false;
     }
   };
 
